@@ -1,0 +1,395 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================================
+   STANDARDIZED 60-30-10 COLOR SYSTEM (Material Design 3 + Refactoring UI)
+   - 60% Surface Canvas (--bg-page)
+   - 30% Structural Containers (--bg-card, --bg-subtle, --border-card)
+   - 10% Brand Pair: Primary (--primary) + Companion Accent (--accent)
+     BOTH colors of each scheme are always actively paired in harmony!
+   ========================================================================= */
+
+/* 1. CLASSIC — Forest Emerald (Primary) + Heritage Crimson (Accent) */
+:root,
+[data-scheme='classic'] {
+  --bg-page: #f4f7f5;
+  --bg-card: #ffffff;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-subtle: #e9f0ec;
+  --bg-hero: #0d221c;
+  --border-card: #d2e0d8;
+  --border-strong: #b2c9bc;
+  --text-main: #0f1f1a;
+  --text-secondary: #334a42;
+  --text-muted: #5a7269;
+
+  --primary: #047857;
+  --primary-hover: #065f46;
+  --on-primary: #ffffff;
+  --primary-container: #d1fae5;
+  --on-primary-container: #064e3b;
+
+  --accent: #be123c;
+  --accent-hover: #9f1239;
+  --on-accent: #ffffff;
+  --accent-container: #ffe4e6;
+  --on-accent-container: #881337;
+}
+.dark[data-scheme='classic'] {
+  --bg-page: #07120e;
+  --bg-card: #0e201a;
+  --bg-header: rgba(14, 32, 26, 0.94);
+  --bg-subtle: #152d25;
+  --bg-hero: #040b08;
+  --border-card: #1f3d33;
+  --border-strong: #2d594a;
+  --text-main: #eefaf4;
+  --text-secondary: #c4e2d5;
+  --text-muted: #84ae9d;
+
+  --primary: #34d399;
+  --primary-hover: #10b981;
+  --on-primary: #042016;
+  --primary-container: rgba(16, 185, 129, 0.18);
+  --on-primary-container: #6ee7b7;
+
+  --accent: #fb7185;
+  --accent-hover: #f43f5e;
+  --on-accent: #2c0710;
+  --accent-container: rgba(244, 63, 94, 0.2);
+  --on-accent-container: #fda4af;
+}
+
+/* 2. ROYAL — Royal Navy (Primary) + Warm Gold (Accent) */
+[data-scheme='royal'] {
+  --bg-page: #f0f4fa;
+  --bg-card: #ffffff;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-subtle: #e3ebf7;
+  --bg-hero: #0f1f42;
+  --border-card: #cad7ec;
+  --border-strong: #a2b8de;
+  --text-main: #0c1a38;
+  --text-secondary: #2a3e66;
+  --text-muted: #566b94;
+
+  --primary: #1e40af;
+  --primary-hover: #1e3a8a;
+  --on-primary: #ffffff;
+  --primary-container: #dbeafe;
+  --on-primary-container: #1e3a8a;
+
+  --accent: #b45309;
+  --accent-hover: #92400e;
+  --on-accent: #ffffff;
+  --accent-container: #fef3c7;
+  --on-accent-container: #78350f;
+}
+.dark[data-scheme='royal'] {
+  --bg-page: #070e20;
+  --bg-card: #0f1b38;
+  --bg-header: rgba(15, 27, 56, 0.94);
+  --bg-subtle: #17274d;
+  --bg-hero: #040916;
+  --border-card: #22386b;
+  --border-strong: #325094;
+  --text-main: #eef4ff;
+  --text-secondary: #c7d8f5;
+  --text-muted: #8aa3cf;
+
+  --primary: #60a5fa;
+  --primary-hover: #3b82f6;
+  --on-primary: #071530;
+  --primary-container: rgba(59, 130, 246, 0.2);
+  --on-primary-container: #93c5fd;
+
+  --accent: #fbbf24;
+  --accent-hover: #f59e0b;
+  --on-accent: #261502;
+  --accent-container: rgba(245, 158, 11, 0.2);
+  --on-accent-container: #fde68a;
+}
+
+/* 3. OCEAN — Deep Teal (Primary) + Warm Coral (Accent) */
+[data-scheme='ocean'] {
+  --bg-page: #eff7f7;
+  --bg-card: #ffffff;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-subtle: #e0f0f0;
+  --bg-hero: #08272d;
+  --border-card: #c3dfdf;
+  --border-strong: #9ac5c5;
+  --text-main: #072329;
+  --text-secondary: #244a52;
+  --text-muted: #4d757d;
+
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --on-primary: #ffffff;
+  --primary-container: #ccfbf1;
+  --on-primary-container: #134e4a;
+
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --on-accent: #ffffff;
+  --accent-container: #ffedd5;
+  --on-accent-container: #7c2d12;
+}
+.dark[data-scheme='ocean'] {
+  --bg-page: #051317;
+  --bg-card: #0b2229;
+  --bg-header: rgba(11, 34, 41, 0.94);
+  --bg-subtle: #12333d;
+  --bg-hero: #030c0f;
+  --border-card: #1c4957;
+  --border-strong: #286678;
+  --text-main: #ecfeff;
+  --text-secondary: #bee3e8;
+  --text-muted: #7eb3bd;
+
+  --primary: #2dd4bf;
+  --primary-hover: #14b8a6;
+  --on-primary: #042220;
+  --primary-container: rgba(20, 184, 166, 0.2);
+  --on-primary-container: #5eead4;
+
+  --accent: #fb923c;
+  --accent-hover: #f97316;
+  --on-accent: #291103;
+  --accent-container: rgba(249, 115, 22, 0.2);
+  --on-accent-container: #fdba74;
+}
+
+/* 4. VELVET — Royal Plum (Primary) + Champagne Rose (Accent) */
+[data-scheme='velvet'] {
+  --bg-page: #f8f2fa;
+  --bg-card: #ffffff;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-subtle: #efe3f3;
+  --bg-hero: #240f30;
+  --border-card: #dfc9e7;
+  --border-strong: #c5a1d4;
+  --text-main: #230d2e;
+  --text-secondary: #4a2a59;
+  --text-muted: #765486;
+
+  --primary: #6b21a8;
+  --primary-hover: #581c87;
+  --on-primary: #ffffff;
+  --primary-container: #f3e8ff;
+  --on-primary-container: #581c87;
+
+  --accent: #be185d;
+  --accent-hover: #9d174d;
+  --on-accent: #ffffff;
+  --accent-container: #fce7f3;
+  --on-accent-container: #831843;
+}
+.dark[data-scheme='velvet'] {
+  --bg-page: #110717;
+  --bg-card: #1e0f29;
+  --bg-header: rgba(30, 15, 41, 0.94);
+  --bg-subtle: #2c173b;
+  --bg-hero: #0a040e;
+  --border-card: #402254;
+  --border-strong: #5c3178;
+  --text-main: #faf5ff;
+  --text-secondary: #e2c7f2;
+  --text-muted: #b089c7;
+
+  --primary: #c084fc;
+  --primary-hover: #a855f7;
+  --on-primary: #210733;
+  --primary-container: rgba(168, 85, 247, 0.22);
+  --on-primary-container: #e9d5ff;
+
+  --accent: #f472b6;
+  --accent-hover: #ec4899;
+  --on-accent: #2c0618;
+  --accent-container: rgba(236, 72, 153, 0.22);
+  --on-accent-container: #fbcfe8;
+}
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+}
+
+/* Standardized Token Utility Classes */
+.btn-primary {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+.btn-accent {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+.btn-accent:hover {
+  background-color: var(--accent-hover);
+}
+.badge-primary {
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+}
+.badge-accent {
+  background-color: var(--accent-container);
+  color: var(--on-accent-container);
+}
+.border-primary-token {
+  border-color: var(--primary) !important;
+}
+.border-accent-token {
+  border-color: var(--accent) !important;
+}
+.text-primary-token {
+  color: var(--primary) !important;
+}
+.text-accent-token {
+  color: var(--accent) !important;
+}
+.surface-hero {
+  background-color: var(--bg-hero);
+  border-bottom: 3px solid var(--accent);
+}
+
+/* Global Neutral Surface Mapping (60-30 foundation) */
+.bg-slate-50,
+.dark .bg-slate-950 {
+  background-color: var(--bg-page) !important;
+}
+.bg-white {
+  background-color: var(--bg-card) !important;
+}
+.bg-white\/95 {
+  background-color: var(--bg-header) !important;
+}
+.bg-slate-100,
+.bg-slate-50\/70,
+.bg-slate-50\/60 {
+  background-color: var(--bg-subtle) !important;
+}
+.bg-slate-900 {
+  background-color: var(--bg-hero) !important;
+}
+.border-slate-200,
+.border-slate-200\/90,
+.border-slate-200\/80 {
+  border-color: var(--border-card) !important;
+}
+.border-slate-300 {
+  border-color: var(--border-strong) !important;
+}
+.text-slate-900 {
+  color: var(--text-main) !important;
+}
+.text-slate-800,
+.text-slate-700 {
+  color: var(--text-secondary) !important;
+}
+.text-slate-600,
+.text-slate-500 {
+  color: var(--text-muted) !important;
+}
+.hover\:bg-slate-50:hover,
+.hover\:bg-slate-100:hover {
+  background-color: var(--bg-subtle) !important;
+}
+
+/* Semantic Status Tints in Dark Mode (WCAG-legible) */
+.dark .bg-rose-50\/80,
+.dark .bg-rose-50\/40,
+.dark .bg-rose-50 {
+  background-color: rgba(159, 18, 57, 0.22) !important;
+}
+.dark .border-rose-200\/70,
+.dark .border-rose-200\/80,
+.dark .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+.dark .text-rose-700,
+.dark .text-rose-800 {
+  color: #fda4af !important;
+}
+.dark .text-rose-600,
+.dark .text-rose-600\/90 {
+  color: #fb7185 !important;
+}
+.dark .bg-emerald-50\/80,
+.dark .bg-emerald-50\/40,
+.dark .bg-emerald-50 {
+  background-color: rgba(6, 95, 70, 0.26) !important;
+}
+.dark .border-emerald-200\/70,
+.dark .border-emerald-200\/80,
+.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+.dark .text-emerald-800,
+.dark .text-emerald-700 {
+  color: #6ee7b7 !important;
+}
+.dark .bg-amber-50\/80,
+.dark .bg-amber-50\/70 {
+  background-color: rgba(180, 83, 9, 0.24) !important;
+}
+.dark .border-amber-200\/70,
+.dark .border-amber-200\/80,
+.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+.dark .text-amber-900,
+.dark .text-amber-800,
+.dark .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+/* Custom Range Slider using Primary + Accent Ring */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--border-card);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -6px;
+  height: 20px;
+  width: 20px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 3px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

@@ -1,0 +1,637 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Activity,
+  BarChart3,
+  BookOpen,
+  Clock,
+  Globe,
+  Lock,
+  MessageSquareText,
+  Moon,
+  Palette,
+  Presentation,
+  Settings,
+  ShieldCheck,
+  Sun,
+  Wallet,
+} from 'lucide-react';
+import {
+  AgentProfile,
+  CalculatorId,
+  ColorScheme,
+  IncomeCalcState,
+  Language,
+  MainSection,
+  MedicalCalcState,
+  PlanMode,
+  ThemeAppearance,
+  WaitingCalcState,
+} from './types';
+import { UI_TEXT } from './data/translations';
+import { COLOR_SCHEMES } from './utils/theme';
+import {
+  buildShareableClientUrl,
+  parseSharedClientUrl,
+} from './utils/shareLink';
+import { buildWhatsAppUrl } from './utils/formatters';
+import { IncomeHibahCalc } from './components/calculators/IncomeHibahCalc';
+import { MedicalInflationCalc } from './components/calculators/MedicalInflationCalc';
+import { CostOfWaitingCalc } from './components/calculators/CostOfWaitingCalc';
+import { VisualStories } from './components/VisualStories';
+import { ScriptsHub } from './components/ScriptsHub';
+import { ProfileModal } from './components/ProfileModal';
+
+const STORAGE_KEY = 'advisorkit_my_profile_v1';
+const THEME_KEY = 'advisorkit_my_theme_v1';
+
+const DEFAULT_PROFILE: AgentProfile = {
+  name: '',
+  whatsapp: '',
+  agency: '',
+  licenseType: 'dual',
+  defaultLang: 'en',
+  onboarded: false,
+};
+
+function loadProfile(): AgentProfile {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_PROFILE;
+    return { ...DEFAULT_PROFILE, ...JSON.parse(raw) };
+  } catch {
+    return DEFAULT_PROFILE;
+  }
+}
+
+function loadTheme(): { appearance: ThemeAppearance; scheme: ColorScheme } {
+  try {
+    const raw = localStorage.getItem(THEME_KEY);
+    if (!raw) return { appearance: 'light', scheme: 'royal' };
+    const parsed = JSON.parse(raw);
+    return {
+      appearance: parsed.appearance === 'dark' ? 'dark' : 'light',
+      scheme:
+        parsed.scheme in COLOR_SCHEMES
+          ? (parsed.scheme as ColorScheme)
+          : 'classic',
+    };
+  } catch {
+    return { appearance: 'light', scheme: 'classic' };
+  }
+}
+
+export default function App() {
+  const sharedPayload = useMemo(() => parseSharedClientUrl(), []);
+  const isSharedClientLink = Boolean(sharedPayload);
+
+  const [profile, setProfile] = useState<AgentProfile>(() => loadProfile());
+  const [showProfileModal, setShowProfileModal] = useState<boolean>(
+    () => !isSharedClientLink && !loadProfile().onboarded
+  );
+
+  const initialTheme = useMemo(() => loadTheme(), []);
+  const [appearance, setAppearance] = useState<ThemeAppearance>(
+    initialTheme.appearance
+  );
+  const [colorScheme, setColorScheme] = useState<ColorScheme>(
+    initialTheme.scheme
+  );
+  const [showSchemeMenu, setShowSchemeMenu] = useState<boolean>(false);
+
+  const [lang, setLang] = useState<Language>(
+    () => sharedPayload?.lang || loadProfile().defaultLang || 'en'
+  );
+  const [planMode, setPlanMode] = useState<PlanMode>(() => {
+    if (sharedPayload) return sharedPayload.planMode;
+    return 'takaful';
+  });
+
+  const [section, setSection] = useState<MainSection>('calculators');
+  const [activeCalc, setActiveCalc] = useState<CalculatorId>(
+    () => sharedPayload?.calc || 'income'
+  );
+  const [presentMode, setPresentMode] = useState<boolean>(false);
+
+  const [incomeState, setIncomeState] = useState<IncomeCalcState>({
+    monthlyIncome: sharedPayload?.income?.monthlyIncome ?? 6000,
+    monthlyExpenses: sharedPayload?.income?.monthlyExpenses ?? 4000,
+    yearsToProtect: sharedPayload?.income?.yearsToProtect ?? 10,
+    existingCoverage: sharedPayload?.income?.existingCoverage ?? 100000,
+    liquidSavings: sharedPayload?.income?.liquidSavings ?? 20000,
+  });
+
+  const [medicalState, setMedicalState] = useState<MedicalCalcState>({
+    currentAge: sharedPayload?.medical?.currentAge ?? 30,
+    currentProcedureCost: sharedPayload?.medical?.currentProcedureCost ?? 90000,
+    inflationRate: sharedPayload?.medical?.inflationRate ?? 13,
+    companyLimit: sharedPayload?.medical?.companyLimit ?? 100000,
+    yearsHorizon: sharedPayload?.medical?.yearsHorizon ?? 12,
+  });
+
+  const [waitingState, setWaitingState] = useState<WaitingCalcState>({
+    currentAge: sharedPayload?.waiting?.currentAge ?? 28,
+    delayYears: sharedPayload?.waiting?.delayYears ?? 5,
+    targetCoverage: sharedPayload?.waiting?.targetCoverage ?? 500000,
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (appearance === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    root.setAttribute('data-scheme', colorScheme);
+    try {
+      localStorage.setItem(
+        THEME_KEY,
+        JSON.stringify({ appearance, scheme: colorScheme })
+      );
+    } catch {
+      // ignore
+    }
+  }, [appearance, colorScheme]);
+
+  useEffect(() => {
+    if (!isSharedClientLink && profile.licenseType === 'takaful-only') {
+      setPlanMode('takaful');
+    }
+  }, [profile.licenseType, isSharedClientLink]);
+
+  const effectiveClientView = isSharedClientLink || presentMode;
+  const isTakaful = planMode === 'takaful';
+  const t = UI_TEXT[lang];
+  const schemeCfg = COLOR_SCHEMES[colorScheme];
+
+  const advisorName = isSharedClientLink
+    ? sharedPayload!.agentName
+    : profile.name || 'Your Advisor';
+  const advisorWhatsapp = isSharedClientLink
+    ? sharedPayload!.agentWhatsapp
+    : profile.whatsapp;
+  const advisorAgency = isSharedClientLink
+    ? sharedPayload!.agentAgency
+    : profile.agency;
+
+  const handleSaveProfile = (next: AgentProfile) => {
+    setProfile(next);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    setLang(next.defaultLang);
+    if (next.licenseType === 'takaful-only') {
+      setPlanMode('takaful');
+    }
+    setShowProfileModal(false);
+  };
+
+  const handleCopyClientLink = () => {
+    const url = buildShareableClientUrl({
+      profile,
+      planMode,
+      lang,
+      calc: activeCalc,
+      income: incomeState,
+      medical: medicalState,
+      waiting: waitingState,
+    });
+    navigator.clipboard.writeText(url).catch(() => {});
+  };
+
+  const handleShowVisualProof = (calc: CalculatorId) => {
+    setActiveCalc(calc);
+    setSection('calculators');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 transition-colors">
+      {/* Shared Client View Banner (Primary + Accent CTA) */}
+      {isSharedClientLink && (
+        <div className="no-print px-4 py-3 surface-hero text-white">
+          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs sm:text-sm">
+              <span className="opacity-85">{t.clientViewBanner} </span>
+              <span className="font-bold">{advisorName}</span>
+              {advisorAgency ? (
+                <span className="opacity-85"> • {advisorAgency}</span>
+              ) : null}
+            </div>
+            {advisorWhatsapp && (
+              <a
+                href={buildWhatsAppUrl(
+                  advisorWhatsapp,
+                  lang === 'bm'
+                    ? `Hai ${advisorName}, saya baru cuba kalkulator perlindungan anda dan ingin tahu lebih lanjut.`
+                    : `Hi ${advisorName}, I just tried your protection calculator and would like to discuss my options.`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full btn-accent px-3.5 py-1.5 text-xs font-bold shadow-sm transition"
+              >
+                {t.chatWithAdvisor} →
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Top Navigation Bar (60-30-10: Neutral Card + Primary Icon + Accent Top Trim) */}
+      <header
+        className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90"
+        style={{ borderTop: '3px solid var(--accent)' }}
+      >
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          {/* Brand */}
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm btn-primary relative"
+              style={{ boxShadow: '0 0 0 2px var(--accent)' }}
+            >
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="font-display font-extrabold text-slate-900 text-base leading-none flex items-center gap-1.5">
+                {t.appName}
+                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full badge-accent">
+                  {isTakaful ? 'Takaful' : 'Life'}
+                </span>
+              </div>
+              <div className="text-[11px] text-slate-500 mt-0.5">
+                {t.tagline}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Controls */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* License / Plan Mode Switcher */}
+            {!isSharedClientLink && profile.licenseType === 'dual' ? (
+              <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setPlanMode('takaful')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    isTakaful
+                      ? 'btn-primary shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Takaful
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPlanMode('life')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                    !isTakaful
+                      ? 'btn-accent shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Life
+                </button>
+              </div>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold badge-primary">
+                <Lock className="w-3 h-3" />
+                {isTakaful ? 'Takaful Only' : 'Life Insurance'}
+              </span>
+            )}
+
+            {/* EN / BM Toggle */}
+            <button
+              type="button"
+              onClick={() => setLang(lang === 'en' ? 'bm' : 'en')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+              title="Switch Language"
+            >
+              <Globe className="w-3.5 h-3.5 text-accent-token" />
+              {lang === 'en' ? 'EN' : 'BM'}
+            </button>
+
+            {/* Dark / Light Mode Toggle */}
+            <button
+              type="button"
+              onClick={() =>
+                setAppearance(appearance === 'dark' ? 'light' : 'dark')
+              }
+              className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50 transition"
+              title={
+                appearance === 'dark'
+                  ? 'Switch to Light Mode'
+                  : 'Switch to Dark Mode'
+              }
+            >
+              {appearance === 'dark' ? (
+                <Sun className="w-4 h-4 text-accent-token" />
+              ) : (
+                <Moon className="w-4 h-4 text-primary-token" />
+              )}
+            </button>
+
+            {/* Color Scheme Selector (Shows BOTH Primary + Accent swatches) */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowSchemeMenu((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                title={lang === 'bm' ? 'Pilih Tema Warna' : 'Color Scheme'}
+              >
+                <Palette className="w-3.5 h-3.5 text-primary-token" />
+                <span className="flex items-center -space-x-1">
+                  <span
+                    className="w-3 h-3 rounded-full ring-1 ring-white"
+                    style={{
+                      backgroundColor:
+                        appearance === 'dark'
+                          ? schemeCfg.primaryDarkSwatch
+                          : schemeCfg.primarySwatch,
+                    }}
+                  />
+                  <span
+                    className="w-3 h-3 rounded-full ring-1 ring-white"
+                    style={{
+                      backgroundColor:
+                        appearance === 'dark'
+                          ? schemeCfg.accentDarkSwatch
+                          : schemeCfg.accentSwatch,
+                    }}
+                  />
+                </span>
+              </button>
+
+              {showSchemeMenu && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setShowSchemeMenu(false)}
+                  />
+                  <div className="absolute right-0 mt-2 z-50 w-60 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl space-y-1">
+                    <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      {lang === 'bm' ? 'Tema Warna (60-30-10)' : 'Color Scheme (60-30-10)'}
+                    </div>
+                    {(Object.keys(COLOR_SCHEMES) as ColorScheme[]).map((id) => {
+                      const cfg = COLOR_SCHEMES[id];
+                      const active = colorScheme === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => {
+                            setColorScheme(id);
+                            setShowSchemeMenu(false);
+                          }}
+                          className={`w-full flex items-center justify-between rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
+                            active
+                              ? 'btn-primary shadow-sm'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          <span>{lang === 'bm' ? cfg.labelBm : cfg.labelEn}</span>
+                          <span className="flex items-center gap-1">
+                            <span
+                              className="w-3.5 h-3.5 rounded-full border border-white/70"
+                              style={{
+                                backgroundColor:
+                                  appearance === 'dark'
+                                    ? cfg.primaryDarkSwatch
+                                    : cfg.primarySwatch,
+                              }}
+                            />
+                            <span
+                              className="w-3.5 h-3.5 rounded-full border border-white/70"
+                              style={{
+                                backgroundColor:
+                                  appearance === 'dark'
+                                    ? cfg.accentDarkSwatch
+                                    : cfg.accentSwatch,
+                              }}
+                            />
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Presentation Mode Toggle (Agent only) */}
+            {!isSharedClientLink && (
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !presentMode;
+                  setPresentMode(next);
+                  if (next && section === 'scripts') setSection('calculators');
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                  presentMode
+                    ? 'btn-accent shadow-sm'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <Presentation className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">
+                  {presentMode ? t.exitPresent : t.presentMode}
+                </span>
+              </button>
+            )}
+
+            {/* Agent Profile Settings */}
+            {!isSharedClientLink && !presentMode && (
+              <button
+                type="button"
+                onClick={() => setShowProfileModal(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition"
+                title={t.profileSettings}
+              >
+                <Settings className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Main Section Switcher (Active tab uses Primary + subtle Accent indicator) */}
+        <div className="max-w-6xl mx-auto px-4 pb-2.5 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSection('calculators')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition ${
+              section === 'calculators'
+                ? 'btn-primary shadow-sm'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <BarChart3 className="w-4 h-4" />
+            {t.navCalculators}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSection('stories')}
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition ${
+              section === 'stories'
+                ? 'btn-primary shadow-sm'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <BookOpen className="w-4 h-4" />
+            {t.navStories}
+            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full badge-accent">
+              5-Act
+            </span>
+          </button>
+
+          {!effectiveClientView && (
+            <button
+              type="button"
+              onClick={() => setSection('scripts')}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition ${
+                section === 'scripts'
+                  ? 'btn-primary shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              <MessageSquareText className="w-4 h-4" />
+              {t.navScripts}
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-5">
+        {section === 'calculators' && (
+          <>
+            {/* Calculator Sub-Tabs (Active uses Companion Accent so Primary + Accent always pair!) */}
+            <div className="no-print flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveCalc('income')}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold border transition ${
+                  activeCalc === 'income'
+                    ? 'btn-accent border-accent-token shadow-sm'
+                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <Wallet className="w-4 h-4" />
+                {isTakaful ? t.calcTabs.income : t.calcTabs.incomeLife}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveCalc('medical')}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold border transition ${
+                  activeCalc === 'medical'
+                    ? 'btn-accent border-accent-token shadow-sm'
+                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <Activity className="w-4 h-4" />
+                {t.calcTabs.medical}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveCalc('waiting')}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold border transition ${
+                  activeCalc === 'waiting'
+                    ? 'btn-accent border-accent-token shadow-sm'
+                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <Clock className="w-4 h-4" />
+                {t.calcTabs.waiting}
+              </button>
+            </div>
+
+            {activeCalc === 'income' && (
+              <IncomeHibahCalc
+                state={incomeState}
+                onChange={setIncomeState}
+                planMode={planMode}
+                lang={lang}
+                isClientView={effectiveClientView}
+                advisorName={advisorName}
+                advisorWhatsapp={advisorWhatsapp}
+                onCopyClientLink={handleCopyClientLink}
+              />
+            )}
+
+            {activeCalc === 'medical' && (
+              <MedicalInflationCalc
+                state={medicalState}
+                onChange={setMedicalState}
+                planMode={planMode}
+                lang={lang}
+                isClientView={effectiveClientView}
+                advisorName={advisorName}
+                advisorWhatsapp={advisorWhatsapp}
+                onCopyClientLink={handleCopyClientLink}
+              />
+            )}
+
+            {activeCalc === 'waiting' && (
+              <CostOfWaitingCalc
+                state={waitingState}
+                onChange={setWaitingState}
+                planMode={planMode}
+                lang={lang}
+                isClientView={effectiveClientView}
+                advisorName={advisorName}
+                advisorWhatsapp={advisorWhatsapp}
+                onCopyClientLink={handleCopyClientLink}
+              />
+            )}
+          </>
+        )}
+
+        {section === 'stories' && (
+          <VisualStories
+            lang={lang}
+            planMode={planMode}
+            advisorName={advisorName}
+            advisorWhatsapp={advisorWhatsapp}
+            isClientView={effectiveClientView}
+            onJumpToCalculator={handleShowVisualProof}
+          />
+        )}
+
+        {section === 'scripts' && !effectiveClientView && (
+          <ScriptsHub
+            lang={lang}
+            planMode={planMode}
+            agentName={advisorName}
+            onShowVisualProof={handleShowVisualProof}
+          />
+        )}
+      </main>
+
+      {/* Compliance Footer */}
+      <footer
+        className="border-t border-slate-200 bg-white mt-8"
+        style={{ borderBottom: '4px solid var(--primary)' }}
+      >
+        <div className="max-w-6xl mx-auto px-4 py-4 text-[11px] text-slate-500 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p>{t.disclaimer}</p>
+          {profile.name && !isSharedClientLink && (
+            <span className="shrink-0 font-bold text-primary-token">
+              {profile.name}
+              {profile.agency ? ` • ${profile.agency}` : ''}
+            </span>
+          )}
+        </div>
+      </footer>
+
+      {/* Onboarding / Profile Modal */}
+      {showProfileModal && !isSharedClientLink && (
+        <ProfileModal
+          profile={profile}
+          lang={lang}
+          canClose={profile.onboarded}
+          onSave={handleSaveProfile}
+          onClose={() => setShowProfileModal(false)}
+        />
+      )}
+    </div>
+  );
+}

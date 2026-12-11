@@ -1,0 +1,462 @@
+import React, { useRef } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  Activity,
+  AlertCircle,
+  Baby,
+  CalendarClock,
+  HeartPulse,
+} from 'lucide-react';
+import { Language, PlanMode, WaitingCalcState } from '../../types';
+import { getTerm } from '../../data/translations';
+import { formatRM, formatShortRM } from '../../utils/formatters';
+import { ActionBar } from '../ActionBar';
+
+interface Props {
+  state: WaitingCalcState;
+  onChange: (next: WaitingCalcState) => void;
+  planMode: PlanMode;
+  lang: Language;
+  isClientView: boolean;
+  advisorName: string;
+  advisorWhatsapp: string;
+  onCopyClientLink: () => void;
+}
+
+const AGE_PRESETS = [
+  { age: 0, labelEn: 'Age 0 (Baby)', labelBm: 'Umur 0 (Bayi)' },
+  { age: 25, labelEn: '25', labelBm: '25' },
+  { age: 35, labelEn: '35', labelBm: '35' },
+  { age: 50, labelEn: '50', labelBm: '50' },
+  { age: 65, labelEn: '65', labelBm: '65' },
+];
+
+const COVERAGE_PRESETS = [15000, 100000, 500000, 1000000, 2000000, 4000000];
+
+/**
+ * Purely educational illustrative index (NOT an official Great Eastern tariff).
+ * Supports Age 0 (juvenile/newborn) through Age 70+ smoothly.
+ */
+function illustrativeMonthlyCost(age: number, coverage: number): number {
+  const safeAge = Math.max(0, age);
+  let ratePer100k: number;
+
+  if (safeAge < 25) {
+    // Juvenile/young adult gentle slope from ~RM 20 at Age 0 up to RM 42 at Age 25
+    ratePer100k = 20 + (safeAge / 25) * 22;
+  } else {
+    // Adult step-up (~6.8% p.a. compounding with age)
+    ratePer100k = 42 * Math.pow(1.068, safeAge - 25);
+  }
+
+  return Math.max(10, Math.round((coverage / 100000) * ratePer100k));
+}
+
+export const CostOfWaitingCalc: React.FC<Props> = ({
+  state,
+  onChange,
+  planMode,
+  lang,
+  isClientView,
+  advisorName,
+  advisorWhatsapp,
+  onCopyClientLink,
+}) => {
+  const captureRef = useRef<HTMLDivElement>(null);
+  const term = getTerm(planMode, lang);
+  const isTakaful = planMode === 'takaful';
+  const sliderClass = isTakaful ? 'takaful-slider' : 'life-slider';
+
+  const delayedAge = state.currentAge + state.delayYears;
+  const plusLongDelay = Math.max(10, state.delayYears + 3);
+  const longDelayedAge = state.currentAge + plusLongDelay;
+
+  const costNow = illustrativeMonthlyCost(state.currentAge, state.targetCoverage);
+  const costDelayed = illustrativeMonthlyCost(delayedAge, state.targetCoverage);
+  const costPlusLong = illustrativeMonthlyCost(longDelayedAge, state.targetCoverage);
+
+  const percentIncrease = Math.round(((costDelayed - costNow) / costNow) * 100);
+  const coveragePer100Now = Math.round((100 / costNow) * state.targetCoverage);
+  const coveragePer100Delayed = Math.round(
+    (100 / costDelayed) * state.targetCoverage
+  );
+
+  const chartData = [
+    {
+      name:
+        lang === 'bm'
+          ? `Mula Kini (Umur ${state.currentAge})`
+          : `Start Now (Age ${state.currentAge})`,
+      value: costNow,
+      color: isTakaful ? '#059669' : '#2563eb',
+    },
+    {
+      name:
+        lang === 'bm'
+          ? `Tunggu ${state.delayYears} Thn (Umur ${delayedAge})`
+          : `Wait ${state.delayYears} Yrs (Age ${delayedAge})`,
+      value: costDelayed,
+      color: '#f59e0b',
+    },
+    {
+      name:
+        lang === 'bm'
+          ? `Tunggu ${plusLongDelay} Thn (Umur ${longDelayedAge})`
+          : `Wait ${plusLongDelay} Yrs (Age ${longDelayedAge})`,
+      value: costPlusLong,
+      color: '#e11d48',
+    },
+  ];
+
+  const handleDirectCoverageInput = (raw: string) => {
+    const digits = Number(raw.replace(/\D/g, ''));
+    if (!Number.isFinite(digits)) return;
+    const clamped = Math.min(4000000, Math.max(15000, digits));
+    onChange({ ...state, targetCoverage: clamped });
+  };
+
+  const summaryText =
+    lang === 'bm'
+      ? `*Ringkasan Kos Menunggu (${term.productLabel})*\n` +
+        `• Sasaran Perlindungan: ${formatRM(state.targetCoverage)}\n` +
+        `• Indeks ${term.contribution} Mula Umur ${state.currentAge}: ~${formatRM(costNow)}/bln\n` +
+        `• Indeks ${term.contribution} Jika Tangguh ${state.delayYears} Tahun (Umur ${delayedAge}): ~${formatRM(costDelayed)}/bln (+${percentIncrease}%)\n` +
+        `• Kuasa RM100/bln: Kini ~${formatRM(coveragePer100Now)} vs Tangguh ~${formatRM(coveragePer100Delayed)}\n` +
+        `• Risiko Terbesar: Perlindungan diluluskan berdasarkan *kesihatan*, bukan duit semata-mata.\n\n` +
+        `_Indeks ilustrasi pendidikan sahaja oleh ${advisorName || 'Perunding Anda'}._`
+      : `*Cost of Waiting Illustration (${term.productLabel})*\n` +
+        `• Target Protection: ${formatRM(state.targetCoverage)}\n` +
+        `• Illustrative ${term.contribution} at Age ${state.currentAge}: ~${formatRM(costNow)}/mo\n` +
+        `• Illustrative ${term.contribution} if Waiting ${state.delayYears} Years (Age ${delayedAge}): ~${formatRM(costDelayed)}/mo (+${percentIncrease}%)\n` +
+        `• Power of RM100/mo: Now ~${formatRM(coveragePer100Now)} vs Delayed ~${formatRM(coveragePer100Delayed)}\n` +
+        `• Biggest Risk: Eligibility is approved with *health*, not just money.\n\n` +
+        `_Educational illustrative index only, prepared by ${advisorName || 'Your Advisor'}._`;
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Controls */}
+        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">
+              {lang === 'bm'
+                ? 'Kos Menunggu (Umur 0 – 70)'
+                : 'Cost of Waiting (Age 0 – 70)'}
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">
+              {lang === 'bm'
+                ? `Tunjukkan bagaimana menangguhkan ${term.productLabel} menaikkan ${term.contributionLower} dari bayi hingga warga emas.`
+                : `Show how delaying ${term.productLabel} raises indicative ${term.contributionLower}s from newborn to senior ages.`}
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {/* Current Age (0 - 70) */}
+            <div>
+              <div className="flex justify-between text-sm mb-1.5">
+                <label className="font-medium text-slate-700">
+                  {lang === 'bm' ? 'Umur Semasa (0 – 70)' : 'Current Age (0 – 70)'}
+                </label>
+                <span className="font-bold text-slate-900">
+                  {state.currentAge === 0
+                    ? lang === 'bm'
+                      ? '0 tahun (Bayi)'
+                      : 'Age 0 (Newborn)'
+                    : `${state.currentAge} ${lang === 'bm' ? 'tahun' : 'years old'}`}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={70}
+                step={1}
+                value={state.currentAge}
+                onChange={(e) =>
+                  onChange({ ...state, currentAge: Number(e.target.value) })
+                }
+                className={`w-full ${sliderClass}`}
+              />
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {AGE_PRESETS.map((p) => (
+                  <button
+                    key={p.age}
+                    type="button"
+                    onClick={() => onChange({ ...state, currentAge: p.age })}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                      state.currentAge === p.age
+                        ? 'btn-primary border-primary-token shadow-sm'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {lang === 'bm' ? p.labelBm : p.labelEn}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Delay Years */}
+            <div>
+              <div className="flex justify-between text-sm mb-1.5">
+                <label className="font-medium text-slate-700">
+                  {lang === 'bm' ? 'Tempoh Tangguh' : 'Years Delayed'}
+                </label>
+                <span className="font-bold text-amber-600">
+                  +{state.delayYears} {lang === 'bm' ? 'tahun' : 'years'} (
+                  {lang === 'bm' ? 'Umur' : 'Age'} {delayedAge})
+                </span>
+              </div>
+              <input
+                type="range"
+                min={1}
+                max={15}
+                step={1}
+                value={state.delayYears}
+                onChange={(e) =>
+                  onChange({ ...state, delayYears: Number(e.target.value) })
+                }
+                className={`w-full ${sliderClass}`}
+              />
+            </div>
+
+            {/* Target Coverage (RM 15,000 - RM 4,000,000) */}
+            <div>
+              <div className="flex justify-between items-center text-sm mb-1.5 gap-2">
+                <label className="font-medium text-slate-700">
+                  {lang === 'bm'
+                    ? 'Sasaran Perlindungan (RM15k – RM4J)'
+                    : 'Target Protection (RM15k – RM4M)'}
+                </label>
+                <span className="font-bold text-slate-900">
+                  {formatRM(state.targetCoverage)}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={15000}
+                max={4000000}
+                step={5000}
+                value={state.targetCoverage}
+                onChange={(e) =>
+                  onChange({ ...state, targetCoverage: Number(e.target.value) })
+                }
+                className={`w-full ${sliderClass}`}
+              />
+              {/* Quick-Jump Coverage Presets */}
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {COVERAGE_PRESETS.map((amt) => (
+                  <button
+                    key={amt}
+                    type="button"
+                    onClick={() => onChange({ ...state, targetCoverage: amt })}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                      state.targetCoverage === amt
+                        ? 'btn-accent border-accent-token shadow-sm'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {formatShortRM(amt)}
+                  </button>
+                ))}
+              </div>
+              {/* Exact Amount Input */}
+              <div className="mt-2.5 flex items-center gap-2">
+                <span className="text-xs font-semibold text-slate-500">
+                  {lang === 'bm' ? 'Jumlah Tepat (RM):' : 'Exact Amount (RM):'}
+                </span>
+                <input
+                  type="number"
+                  min={15000}
+                  max={4000000}
+                  step={5000}
+                  value={state.targetCoverage}
+                  onChange={(e) => handleDirectCoverageInput(e.target.value)}
+                  className="w-36 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-900 focus:border-slate-900 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Newborn / Junior Context Tip */}
+          {state.currentAge <= 12 && (
+            <div className="rounded-xl bg-emerald-50/80 border border-emerald-200/80 p-3.5 text-xs text-emerald-900 leading-relaxed flex items-start gap-2.5">
+              <Baby className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700" />
+              <span>
+                {lang === 'bm'
+                  ? 'Tip Ibu Bapa (Umur 0–12): Mengunci pelan sejak bayi bukan sahaja memberi kadar terendah, malah melindungi anak sebelum sebarang rekod asma, pneumonia, atau kemasukan hospital berlaku.'
+                  : 'Parent Tip (Age 0–12): Locking in coverage at infancy secures the lowest rate AND protects insurability before childhood asthma, pneumonia, or hospital admissions occur.'}
+              </span>
+            </div>
+          )}
+
+          <div className="rounded-xl bg-amber-50/70 border border-amber-200/80 p-3.5 text-xs text-amber-900 leading-relaxed flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+            <span>
+              {lang === 'bm'
+                ? 'Angka di sebelah ialah indeks ilustrasi pendidikan untuk tujuan penerangan visual. Sebut harga rasmi dijana dalam sistem rasmi Great Eastern.'
+                : 'Figures shown are an educational illustrative index for visual explanation. Exact official quotations are generated via Great Eastern’s quotation system.'}
+            </span>
+          </div>
+        </div>
+
+        {/* Visual Output */}
+        <div
+          ref={captureRef}
+          className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5"
+        >
+          {/* KPI Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="rounded-xl bg-emerald-50/80 border border-emerald-200/70 p-4">
+              <div className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                {lang === 'bm'
+                  ? `Mula Sekarang (Umur ${state.currentAge})`
+                  : `Start Today (Age ${state.currentAge})`}
+              </div>
+              <div className="text-2xl font-extrabold text-emerald-800 mt-1">
+                ~{formatRM(costNow)}
+                <span className="text-xs font-semibold">/mo</span>
+              </div>
+              <div className="text-xs text-emerald-700 mt-1">
+                {lang === 'bm' ? 'Kadar terendah & sihat' : 'Lowest rate locked in'}
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-rose-50/80 border border-rose-200/70 p-4">
+              <div className="text-xs font-semibold uppercase tracking-wide text-rose-700">
+                {lang === 'bm'
+                  ? `Tunggu ${state.delayYears} Tahun`
+                  : `Wait ${state.delayYears} Years`}
+              </div>
+              <div className="text-2xl font-extrabold text-rose-700 mt-1">
+                ~{formatRM(costDelayed)}
+                <span className="text-xs font-semibold">/mo</span>
+              </div>
+              <div className="text-xs text-rose-600 font-semibold mt-1">
+                +{percentIncrease}%{' '}
+                {lang === 'bm' ? 'lebih mahal setiap bulan' : 'higher every month'}
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
+              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                {lang === 'bm' ? 'Kuasa RM100 / bln' : 'Power of RM100 / mo'}
+              </div>
+              <div className="text-lg font-extrabold text-slate-900 mt-1">
+                {formatRM(coveragePer100Now)}
+              </div>
+              <div className="text-xs text-rose-600 mt-1">
+                {lang === 'bm' ? 'Susut ke ' : 'Drops to '}
+                <span className="font-bold">{formatRM(coveragePer100Delayed)}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Bar Chart */}
+          <div className="h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={chartData}
+                margin={{ top: 12, right: 12, left: 4, bottom: 4 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tickFormatter={(v) => formatShortRM(v)}
+                  tick={{ fill: '#64748b', fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={68}
+                />
+                <Tooltip
+                  formatter={(value) => [
+                    `~${formatRM(Number(value))} / mo`,
+                    lang === 'bm'
+                      ? `Indeks ${term.contribution}`
+                      : `Illustrative ${term.contribution}`,
+                  ]}
+                  contentStyle={{
+                    borderRadius: '12px',
+                    border: '1px solid #e2e8f0',
+                  }}
+                />
+                <Bar dataKey="value" radius={[10, 10, 0, 0]} maxBarSize={68}>
+                  {chartData.map((entry, idx) => (
+                    <Cell key={idx} fill={entry.color} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Health Insurability Risk Visual */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <div className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <HeartPulse className="w-4 h-4 text-rose-600" />
+              {lang === 'bm'
+                ? 'Realiti Sebenar: Kita Mohon Dengan Kesihatan, Bukan Duit Sahaja'
+                : 'The Hidden Risk: You Qualify With Health, Not Just Money'}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div className="rounded-lg bg-white border border-emerald-200 p-3">
+                <div className="font-bold text-emerald-700 flex items-center gap-1">
+                  <Activity className="w-3.5 h-3.5" />
+                  {lang === 'bm' ? '1. Sihat & Awal' : '1. Early & Healthy'}
+                </div>
+                <p className="text-slate-600 mt-1">
+                  {lang === 'bm'
+                    ? 'Kelulusan penuh, kadar standard, tiada pengecualian penyakit.'
+                    : 'Standard approval, lowest rate, zero medical exclusions.'}
+                </p>
+              </div>
+              <div className="rounded-lg bg-white border border-amber-200 p-3">
+                <div className="font-bold text-amber-700 flex items-center gap-1">
+                  <CalendarClock className="w-3.5 h-3.5" />
+                  {lang === 'bm' ? '2. Ada Rekod Klinik' : '2. Minor Health Record'}
+                </div>
+                <p className="text-slate-600 mt-1">
+                  {lang === 'bm'
+                    ? 'Darah tinggi / kolesterol / BMI tinggi → risiko loading atau pengecualian.'
+                    : 'High BP / cholesterol / BMI → risk of extra loading or exclusions.'}
+                </p>
+              </div>
+              <div className="rounded-lg bg-white border border-rose-200 p-3">
+                <div className="font-bold text-rose-700 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  {lang === 'bm' ? '3. Sudah Didiagnosis' : '3. After Diagnosis'}
+                </div>
+                <p className="text-slate-600 mt-1">
+                  {lang === 'bm'
+                    ? 'Permohonan mungkin ditangguh atau ditolak walaupun bajet besar.'
+                    : 'Application may be postponed or declined regardless of budget.'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <ActionBar
+            lang={lang}
+            summaryText={summaryText}
+            captureRef={captureRef}
+            pngFilename={`AdvisorKit-${planMode}-CostOfWaiting.png`}
+            isClientView={isClientView}
+            advisorWhatsapp={advisorWhatsapp}
+            onCopyClientLink={onCopyClientLink}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
