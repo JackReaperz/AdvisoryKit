@@ -660,7 +660,7 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
                       {Array.from({ length: m.coins }).map((_, cIdx) => (
                         <div
                           key={cIdx}
-                          className={`w-full h-2.5 rounded-full border shadow-sm ${m.coinColor}`}
+                          className={`w-full h-2.5 rounded-full border coin-orb-glow ${m.coinColor}`}
                         />
                       ))}
                     </div>

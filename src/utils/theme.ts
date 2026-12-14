@@ -22,12 +22,12 @@ export const COLOR_SCHEMES: Record<ColorScheme, SchemeConfig> = {
   },
   royal: {
     id: 'royal',
-    labelEn: 'Royal Navy & Gold',
-    labelBm: 'Biru Diraja & Emas',
-    primarySwatch: '#1e40af',
-    accentSwatch: '#b45309',
-    primaryDarkSwatch: '#60a5fa',
-    accentDarkSwatch: '#fbbf24',
+    labelEn: 'Midnight Editorial (Default)',
+    labelBm: 'Tengah Malam Editorial',
+    primarySwatch: '#1e3a8a',
+    accentSwatch: '#0f766e',
+    primaryDarkSwatch: '#38bdf8',
+    accentDarkSwatch: '#34d399',
   },
   ocean: {
     id: 'ocean',

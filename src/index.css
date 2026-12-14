@@ -87,28 +87,28 @@
   --on-accent-container: #78350f;
 }
 .dark[data-scheme='royal'] {
-  --bg-page: #070e20;
-  --bg-card: #0f1b38;
-  --bg-header: rgba(15, 27, 56, 0.94);
-  --bg-subtle: #17274d;
-  --bg-hero: #040916;
-  --border-card: #22386b;
-  --border-strong: #325094;
-  --text-main: #eef4ff;
-  --text-secondary: #c7d8f5;
-  --text-muted: #8aa3cf;
+  --bg-page: #030712;
+  --bg-card: rgba(9, 19, 39, 0.76);
+  --bg-header: rgba(4, 9, 22, 0.82);
+  --bg-subtle: rgba(15, 31, 61, 0.62);
+  --bg-hero: #040917;
+  --border-card: rgba(148, 179, 214, 0.16);
+  --border-strong: rgba(148, 179, 214, 0.28);
+  --text-main: #f8fafc;
+  --text-secondary: #cbd9ec;
+  --text-muted: #7f97b8;
 
-  --primary: #60a5fa;
-  --primary-hover: #3b82f6;
-  --on-primary: #071530;
-  --primary-container: rgba(59, 130, 246, 0.2);
-  --on-primary-container: #93c5fd;
+  --primary: #38bdf8;
+  --primary-hover: #0ea5e9;
+  --on-primary: #031322;
+  --primary-container: rgba(56, 189, 248, 0.15);
+  --on-primary-container: #bae6fd;
 
-  --accent: #fbbf24;
-  --accent-hover: #f59e0b;
-  --on-accent: #261502;
-  --accent-container: rgba(245, 158, 11, 0.2);
-  --on-accent-container: #fde68a;
+  --accent: #34d399;
+  --accent-hover: #10b981;
+  --on-accent: #022016;
+  --accent-container: rgba(52, 211, 153, 0.16);
+  --on-accent-container: #a7f3d0;
 }
 
 /* 3. OCEAN — Deep Teal (Primary) + Warm Coral (Accent) */
@@ -218,9 +218,52 @@
     color: var(--text-main);
     transition: background-color 0.25s ease, color 0.25s ease;
   }
+  .dark body {
+    background-image:
+      radial-gradient(ellipse 80% 55% at 50% -10%, rgba(30, 64, 138, 0.34), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 85% 30%, rgba(14, 165, 233, 0.11), transparent 65%),
+      radial-gradient(rgba(186, 230, 253, 0.16) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 34px 34px;
+    background-attachment: fixed;
+  }
   h1, h2, h3, h4 {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   }
+}
+
+/* Editorial Luxury Numerals & Hairline Glass Aesthetic (Clay-inspired) */
+.font-editorial,
+.text-2xl.font-extrabold,
+.text-3xl.font-extrabold {
+  font-family: 'Instrument Serif', Georgia, serif !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+}
+.text-2xl.font-extrabold {
+  font-size: 2rem !important;
+  line-height: 1.05 !important;
+}
+.text-3xl.font-extrabold {
+  font-size: 2.5rem !important;
+  line-height: 1 !important;
+}
+.glass-nav-pill {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-card);
+  backdrop-filter: blur(16px);
+}
+.dark .bg-white {
+  backdrop-filter: blur(14px);
+}
+.dark .bg-slate-50 {
+  background-color: transparent !important;
+}
+.dark .surface-hero {
+  background: linear-gradient(135deg, rgba(8, 20, 44, 0.92), rgba(4, 10, 24, 0.96)) !important;
+  border-bottom: 1px solid var(--border-strong) !important;
+}
+.coin-orb-glow {
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
 }
 
 /* Standardized Token Utility Classes */

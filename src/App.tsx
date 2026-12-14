@@ -49,7 +49,7 @@ import { ProtectionCheckup } from './components/ProtectionCheckup';
 import { DecisionCard } from './components/DecisionCard';
 
 const STORAGE_KEY = 'advisorkit_my_profile_v1';
-const THEME_KEY = 'advisorkit_my_theme_v1';
+const THEME_KEY = 'advisorkit_my_theme_v2';
 const AGENT_UNLOCK_KEY = 'advisorkit_my_agent_unlocked_v1';
 const ADVISOR_PASSCODE = '2026';
 
@@ -94,17 +94,17 @@ function loadProfile(): AgentProfile {
 function loadTheme(): { appearance: ThemeAppearance; scheme: ColorScheme } {
   try {
     const raw = localStorage.getItem(THEME_KEY);
-    if (!raw) return { appearance: 'light', scheme: 'royal' };
+    if (!raw) return { appearance: 'dark', scheme: 'royal' };
     const parsed = JSON.parse(raw);
     return {
-      appearance: parsed.appearance === 'dark' ? 'dark' : 'light',
+      appearance: parsed.appearance === 'light' ? 'light' : 'dark',
       scheme:
         parsed.scheme in COLOR_SCHEMES
           ? (parsed.scheme as ColorScheme)
-          : 'classic',
+          : 'royal',
     };
   } catch {
-    return { appearance: 'light', scheme: 'classic' };
+    return { appearance: 'dark', scheme: 'royal' };
   }
 }
 
@@ -608,81 +608,77 @@ export default function App() {
           </div>
         </div>
 
-        {/* Main Section Switcher (Hidden on customer links & unauthenticated visits so clients cannot access agent tools) */}
+        {/* Main Section Switcher — Floating Glass Pill Nav (Clay-inspired) */}
         {!isLockedCustomerView && (
-          <div className="max-w-6xl mx-auto px-4 pb-2.5 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSection('checkup')}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
-              section === 'checkup'
-                ? 'btn-primary shadow-sm'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <ClipboardCheck className="w-4 h-4" />
-            {t.navCheckup}
-            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full badge-accent">
-              New
-            </span>
-          </button>
+          <div className="max-w-6xl mx-auto px-4 pb-3 flex justify-center sm:justify-start">
+            <div className="glass-nav-pill rounded-full p-1 inline-flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setSection('checkup')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide transition ${
+                  section === 'checkup'
+                    ? 'btn-primary shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                {t.navCheckup}
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setSection('decision')}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
-              section === 'decision'
-                ? 'btn-primary shadow-sm'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Columns2 className="w-4 h-4" />
-            {t.navDecision}
-          </button>
+              <button
+                type="button"
+                onClick={() => setSection('decision')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide transition ${
+                  section === 'decision'
+                    ? 'btn-primary shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <Columns2 className="w-3.5 h-3.5" />
+                {t.navDecision}
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setSection('calculators')}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
-              section === 'calculators'
-                ? 'btn-primary shadow-sm'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" />
-            {t.navCalculators}
-          </button>
+              <button
+                type="button"
+                onClick={() => setSection('calculators')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide transition ${
+                  section === 'calculators'
+                    ? 'btn-primary shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                {t.navCalculators}
+              </button>
 
-          <button
-            type="button"
-            onClick={() => setSection('stories')}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
-              section === 'stories'
-                ? 'btn-primary shadow-sm'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <BookOpen className="w-4 h-4" />
-            {t.navStories}
-            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full badge-accent">
-              5-Act
-            </span>
-          </button>
+              <button
+                type="button"
+                onClick={() => setSection('stories')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide transition ${
+                  section === 'stories'
+                    ? 'btn-primary shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                {t.navStories}
+              </button>
 
-          {!effectiveClientView && (
-            <button
-              type="button"
-              onClick={() => setSection('scripts')}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
-                section === 'scripts'
-                  ? 'btn-primary shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <MessageSquareText className="w-4 h-4" />
-              {t.navScripts}
-            </button>
-          )}
+              {!effectiveClientView && (
+                <button
+                  type="button"
+                  onClick={() => setSection('scripts')}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide transition ${
+                    section === 'scripts'
+                      ? 'btn-primary shadow-sm'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <MessageSquareText className="w-3.5 h-3.5" />
+                  {t.navScripts}
+                </button>
+              )}
+            </div>
           </div>
         )}
       </header>
