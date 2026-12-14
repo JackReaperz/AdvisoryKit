@@ -1,16 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowRight,
   BarChart3,
   Check,
   CheckCircle2,
   ClipboardCheck,
+  Compass,
   Copy,
+  HeartHandshake,
+  Lightbulb,
   Link2,
   MessageCircle,
   RotateCcw,
-  ShieldAlert,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
@@ -62,101 +63,113 @@ export const ProtectionCheckup: React.FC<Props> = ({
     () => [
       {
         key: 'stage' as const,
-        badge: lang === 'bm' ? 'Soalan 1 / 4' : 'Question 1 / 4',
+        badge: lang === 'bm' ? 'Langkah 1 / 4' : 'Step 1 of 4',
         title:
           lang === 'bm'
-            ? 'Siapa yang bergantung pada pendapatan anda sekarang?'
-            : 'Who currently relies on your income?',
+            ? 'Untuk siapa anda sedang membina ketenangan kewangan hari ini?'
+            : 'Who are you building financial peace of mind for today?',
         subtitle:
           lang === 'bm'
-            ? 'Pilih yang paling dekat dengan situasi anda hari ini.'
-            : 'Pick the closest match to your life stage today.',
+            ? 'Pilih yang paling dekat dengan fasa hidup anda sekarang.'
+            : 'Pick the closest match to your current chapter in life.',
         options: [
           {
             id: 'single' as StageId,
             emoji: '🧑',
-            label: lang === 'bm' ? 'Bujang (Diri sendiri dulu)' : 'Single (Mostly myself)',
+            label:
+              lang === 'bm'
+                ? 'Diri sendiri dahulu'
+                : 'Myself first (Independent)',
             sub:
               lang === 'bm'
-                ? 'Fokus utama: elak bil hospital habiskan simpanan.'
-                : 'Main focus: protect savings & future insurability.',
+                ? 'Fokus: kekalkan simpanan untuk impian & masa depan sendiri.'
+                : 'Focus: keep savings working for your own goals & freedom.',
           },
           {
             id: 'parents' as StageId,
             emoji: '🏡',
-            label: lang === 'bm' ? 'Bantu ibu bapa setiap bulan' : 'Supporting parents monthly',
+            label:
+              lang === 'bm'
+                ? 'Saya turut membantu ibu bapa'
+                : 'Supporting parents along the way',
             sub:
               lang === 'bm'
-                ? 'Jika gaji terhenti, keluarga akan terasa.'
-                : 'If income stops, family cashflow takes a hit.',
+                ? 'Fokus: pastikan sokongan untuk keluarga sentiasa terjamin.'
+                : 'Focus: keep family support steady no matter what happens.',
           },
           {
             id: 'family' as StageId,
             emoji: '👨‍👩‍👧',
-            label: lang === 'bm' ? 'Berkahwin / Ada anak kecil' : 'Married / Young kids',
+            label:
+              lang === 'bm'
+                ? 'Pasangan / Anak-anak'
+                : 'Partner / Growing family',
             sub:
               lang === 'bm'
-                ? 'Perlu lindungi pasangan, anak & kos sara hidup.'
-                : 'Need to safeguard spouse, kids & monthly bills.',
+                ? 'Fokus: lindungi gaya hidup & keselesaan orang tersayang.'
+                : 'Focus: keep your household comfortable and stress-free.',
           },
           {
             id: 'breadwinner' as StageId,
             emoji: '🛡️',
             label:
               lang === 'bm'
-                ? 'Ketua keluarga + ada komitmen rumah/kereta'
-                : 'Main breadwinner + mortgage / loans',
+                ? 'Keluarga + komitmen rumah / pinjaman'
+                : 'Family + home / major commitments',
             sub:
               lang === 'bm'
-                ? 'Perlindungan pendapatan & harta sangat kritikal.'
-                : 'Income replacement & debt protection are critical.',
+                ? 'Fokus: pastikan semua komitmen & aset keluarga terpelihara.'
+                : 'Focus: keep your home, cashflow & family plans secure.',
           },
         ],
       },
       {
         key: 'medical' as const,
-        badge: lang === 'bm' ? 'Soalan 2 / 4' : 'Question 2 / 4',
+        badge: lang === 'bm' ? 'Langkah 2 / 4' : 'Step 2 of 4',
         title:
           lang === 'bm'
-            ? 'Bagaimana dengan kad perubatan anda sekarang?'
-            : 'What is your current medical card setup?',
+            ? 'Apakah sokongan perubatan yang anda ada sekarang?'
+            : 'What kind of medical support do you currently have?',
         subtitle:
           lang === 'bm'
-            ? 'Kos hospital swasta Malaysia naik 12–15% setiap tahun.'
-            : 'Private hospital bills in Malaysia rise ~12–15% every year.',
+            ? 'Ini membantu kami faham apa yang sudah baik dan apa yang boleh ditambah baik.'
+            : 'This helps us see what’s already working for you today.',
         options: [
           {
             id: 'none' as MedicalId,
-            emoji: '⚠️',
-            label: lang === 'bm' ? 'Belum ada kad perubatan lagi' : 'No medical card yet',
+            emoji: '🌱',
+            label:
+              lang === 'bm'
+                ? 'Baru nak mula (belum ada kad peribadi)'
+                : 'Starting fresh (no personal card yet)',
             sub:
               lang === 'bm'
-                ? 'Bergantung sepenuhnya pada hospital kerajaan atau simpanan.'
-                : 'Relying on government hospitals or personal savings.',
+                ? 'Masa yang bagus untuk bina asas yang ringkas & mampu milik.'
+                : 'A clean slate—easy to start simple and budget-friendly.',
           },
           {
             id: 'company' as MedicalId,
             emoji: '🏢',
             label:
               lang === 'bm'
-                ? 'Ada kad syarikat sahaja (ikut tempat kerja)'
-                : 'Company medical card only',
+                ? 'Ada kad perubatan syarikat'
+                : 'Covered by a company medical card',
             sub:
               lang === 'bm'
-                ? 'Had tahunan biasanya terhad & tamat bila tukar kerja.'
-                : 'Often capped low & disappears if you switch jobs.',
+                ? 'Permulaan yang baik! Bagus untuk semak had & pelan peribadi.'
+                : 'A helpful perk! Worth knowing how to complement it long-term.',
           },
           {
             id: 'personal_low' as MedicalId,
             emoji: '💳',
             label:
               lang === 'bm'
-                ? 'Ada kad peribadi (tapi lama / tak pasti hadnya)'
+                ? 'Ada kad peribadi (lama / tak pasti hadnya)'
                 : 'Personal medical card (older or unsure of limit)',
             sub:
               lang === 'bm'
-                ? 'Mungkin ada co-takaful, had tahunan rendah, atau polisi lama.'
-                : 'Might have outdated limits or hidden co-payment.',
+                ? 'Langkah bijak! Mungkin cuma perlu semakan ringkas.'
+                : 'Great habit! A quick review can confirm it still fits today.',
           },
           {
             id: 'personal_high' as MedicalId,
@@ -167,78 +180,81 @@ export const ProtectionCheckup: React.FC<Props> = ({
                 : 'Personal high-limit medical card (RM 1M+)',
             sub:
               lang === 'bm'
-                ? 'Asas perubatan kuat—cuma perlu semak jurang gaji/CI.'
-                : 'Strong hospital shield—worth checking income/CI gaps.',
+                ? 'Asas yang sangat kukuh—mudah untuk optimumkan bahagian lain.'
+                : 'Strong setup already—easy to fine-tune income or legacy goals.',
           },
         ],
       },
       {
         key: 'runway' as const,
-        badge: lang === 'bm' ? 'Soalan 3 / 4' : 'Question 3 / 4',
+        badge: lang === 'bm' ? 'Langkah 3 / 4' : 'Step 3 of 4',
         title:
           lang === 'bm'
-            ? 'Jika anda tak dapat bekerja 6 bulan sebab sakit kritikal, berapa lama simpanan bertahan?'
-            : 'If illness stopped you from working for 6 months, how long would savings last?',
+            ? 'Jika anda perlukan 6 bulan cuti untuk berehat & pulih, berapa lama simpanan selesa menampung bil?'
+            : 'If you ever needed 6 months off work to rest and recover, how long would your savings comfortably cover your bills?',
         subtitle:
           lang === 'bm'
-            ? 'Kad perubatan bayar hospital—bukan sewa rumah, kereta atau belanja dapur.'
-            : 'Medical cards pay the hospital—not your rent, loans, or groceries.',
+            ? 'Tiada jawapan salah—ini sekadar membantu anda lihat keselesaan aliran tunai.'
+            : 'No right or wrong answer—just a gentle look at your cashflow comfort.',
         options: [
           {
             id: 'under3' as RunwayId,
-            emoji: '🔴',
-            label: lang === 'bm' ? 'Kurang daripada 3 bulan' : 'Less than 3 months',
+            emoji: '🌱',
+            label: lang === 'bm' ? 'Bawah 3 bulan' : 'Under 3 months',
             sub:
               lang === 'bm'
-                ? 'Aliran tunai sangat terdedah jika gaji terhenti.'
-                : 'Cashflow gets tight very fast if income pauses.',
+                ? 'Pelan kecil boleh bantu beri ruang bernafas yang jauh lebih lega.'
+                : 'A small backup plan can buy a lot of extra breathing room.',
           },
           {
             id: '3to6' as RunwayId,
-            emoji: '🟠',
+            emoji: '🌿',
             label: lang === 'bm' ? 'Sekitar 3 hingga 6 bulan' : 'Around 3 to 6 months',
             sub:
               lang === 'bm'
-                ? 'Cukup untuk kecemasan kecil, tapi sakit berat ambil masa.'
-                : 'Covers short bumps, but recovery often takes 1–3 years.',
+                ? 'Asas kecemasan yang baik—bagus untuk elak guna simpanan sendiri.'
+                : 'Solid emergency habit—nice to keep that savings untouched.',
           },
           {
             id: '6to12' as RunwayId,
-            emoji: '🟡',
+            emoji: '✨',
             label: lang === 'bm' ? '6 hingga 12 bulan' : '6 to 12 months',
             sub:
               lang === 'bm'
-                ? 'Simpanan bagus—tapi sayang kalau habis untuk bil rawatan.'
-                : 'Solid savings—just don’t let one illness wipe it out.',
+                ? 'Disiplin simpanan yang mantap! Lindungi supaya ia terus berkembang.'
+                : 'Great savings discipline! Keep it working for your future goals.',
           },
           {
             id: 'over12' as RunwayId,
-            emoji: '🟢',
-            label: lang === 'bm' ? 'Lebih daripada 12 bulan' : 'More than 12 months',
+            emoji: '🌟',
+            label: lang === 'bm' ? 'Lebih 12 bulan' : 'Over 12 months',
             sub:
               lang === 'bm'
-                ? 'Disiplin kewangan mantap! Fokus lindungi aset & warisan.'
-                : 'Great buffer! Focus on protecting assets & legacy.',
+                ? 'Kusyen kewangan yang hebat! Fokus pada pengurusan aset & warisan.'
+                : 'Impressive cushion! Focus shifts smoothly to wealth & legacy.',
           },
         ],
       },
       {
         key: 'budget' as const,
-        badge: lang === 'bm' ? 'Soalan 4 / 4' : 'Question 4 / 4',
+        badge: lang === 'bm' ? 'Langkah 4 / 4' : 'Step 4 of 4',
         title:
           lang === 'bm'
-            ? `Berapa ${term.contributionLower} bulanan yang rasa paling selesa untuk anda?`
-            : `What monthly ${term.contributionLower} range feels completely comfortable?`,
+            ? `Jika anda ingin peruntukkan ${term.contributionLower} bulanan untuk ketenangan fikiran, julat mana paling selesa?`
+            : `If you set aside a monthly ${term.contributionLower} for peace of mind, what range feels completely comfortable?`,
         subtitle:
           lang === 'bm'
-            ? 'Pelan terbaik ialah pelan yang anda mampu kekalkan tanpa stres.'
-            : 'The best plan is one you can keep comfortably without stress.',
+            ? 'Pelan terbaik sentiasa bermula dengan jumlah yang selesa dan tidak membebankan.'
+            : 'The best plan always fits comfortably inside your everyday lifestyle.',
         options: [
           {
             id: '120' as BudgetId,
             emoji: '☕',
             label: 'RM 100 – RM 150 / mo',
-            sub: lang === 'bm' ? '~RM 4–5 sehari (Asas & mesra bajet)' : '~RM 4–5/day (Essential starter)',
+            sub:
+              lang === 'bm'
+                ? '~RM 4–5 sehari (Ringkas & mesra bajet)'
+                : '~RM 4–5/day (Light & budget-friendly)',
           },
           {
             id: '200' as BudgetId,
@@ -246,8 +262,8 @@ export const ProtectionCheckup: React.FC<Props> = ({
             label: 'RM 150 – RM 250 / mo',
             sub:
               lang === 'bm'
-                ? '~RM 6–8 sehari (Pilihan paling popular)'
-                : '~RM 6–8/day (Most popular sweet spot)',
+                ? '~RM 6–8 sehari (Keseimbangan paling popular)'
+                : '~RM 6–8/day (Most popular balance)',
           },
           {
             id: '300' as BudgetId,
@@ -255,8 +271,8 @@ export const ProtectionCheckup: React.FC<Props> = ({
             label: 'RM 250 – RM 400 / mo',
             sub:
               lang === 'bm'
-                ? '~RM 9–13 sehari (Perubatan + Gaji/CI lengkap)'
-                : '~RM 9–13/day (Comprehensive Medical + Income/CI)',
+                ? '~RM 9–13 sehari (Perubatan + Gantian Pendapatan)'
+                : '~RM 9–13/day (Medical + Income peace of mind)',
           },
           {
             id: '450' as BudgetId,
@@ -264,8 +280,8 @@ export const ProtectionCheckup: React.FC<Props> = ({
             label: 'RM 400+ / mo',
             sub:
               lang === 'bm'
-                ? 'Perlindungan maksimum keluarga & warisan'
-                : 'Full family shield & legacy protection',
+                ? 'Perlindungan menyeluruh untuk keluarga & warisan'
+                : 'Comprehensive family & legacy planning',
           },
         ],
       },
@@ -276,21 +292,21 @@ export const ProtectionCheckup: React.FC<Props> = ({
   const isComplete = step >= questions.length;
 
   const result = useMemo(() => {
-    let score = 20;
+    let score = 25;
 
-    if (answers.medical === 'personal_high') score += 40;
-    else if (answers.medical === 'personal_low') score += 25;
-    else if (answers.medical === 'company') score += 12;
+    if (answers.medical === 'personal_high') score += 38;
+    else if (answers.medical === 'personal_low') score += 26;
+    else if (answers.medical === 'company') score += 16;
 
-    if (answers.runway === 'over12') score += 30;
-    else if (answers.runway === '6to12') score += 22;
+    if (answers.runway === 'over12') score += 27;
+    else if (answers.runway === '6to12') score += 20;
     else if (answers.runway === '3to6') score += 12;
-    else if (answers.runway === 'under3') score += 4;
+    else if (answers.runway === 'under3') score += 5;
 
     if (answers.stage === 'single') score += 10;
-    else if (answers.stage === 'parents') score += 5;
+    else if (answers.stage === 'parents') score += 6;
 
-    score = Math.min(95, Math.max(15, score));
+    score = Math.min(96, Math.max(25, score));
 
     const needsMedicalFirst =
       answers.medical === 'none' || answers.medical === 'company';
@@ -302,69 +318,98 @@ export const ProtectionCheckup: React.FC<Props> = ({
         answers.runway === '3to6');
 
     const status =
-      score < 45
+      score < 48
         ? {
-            label: lang === 'bm' ? 'Terdedah Tinggi' : 'High Exposure',
-            color: 'text-rose-600 bg-rose-50 border-rose-200',
-            barColor: 'bg-rose-500',
+            label: lang === 'bm' ? 'Titik Permulaan Baik' : 'Fresh Starting Point',
+            color: 'text-sky-700 bg-sky-50 border-sky-200',
           }
-        : score < 70
+        : score < 72
         ? {
-            label: lang === 'bm' ? 'Ada Jurang Penting' : 'Notable Gaps',
-            color: 'text-amber-700 bg-amber-50 border-amber-200',
-            barColor: 'bg-amber-500',
+            label:
+              lang === 'bm'
+                ? 'Asas Baik — Boleh Diperkukuh'
+                : 'Good Start — Room to Strengthen',
+            color: 'text-teal-700 bg-teal-50 border-teal-200',
           }
         : {
-            label: lang === 'bm' ? 'Asas Kukuh (Boleh Dioptimumkan)' : 'Solid Base (Worth Optimizing)',
+            label: lang === 'bm' ? 'Asas Sangat Kukuh' : 'Strong Foundation',
             color: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-            barColor: 'bg-emerald-500',
           };
 
-    let blindSpotTitle = '';
-    let blindSpotDesc = '';
+    // Always validate what the user is ALREADY doing well first!
+    let strengthNote = '';
+    if (answers.medical === 'personal_high') {
+      strengthNote =
+        lang === 'bm'
+          ? 'Anda sudah mempunyai kad perubatan peribadi had tinggi—itu langkah bijak yang meletakkan anda jauh ke hadapan!'
+          : 'You already have a high-limit personal medical card in place—that’s a smart move that puts you ahead of most people!';
+    } else if (answers.runway === '6to12' || answers.runway === 'over12') {
+      strengthNote =
+        lang === 'bm'
+          ? 'Anda berjaya membina simpanan kecemasan yang sangat baik—disiplin kewangan seperti ini memang patut dijaga supaya terus berkembang.'
+          : 'You’ve built a healthy savings cushion—that kind of financial discipline is awesome and worth keeping intact for your goals.';
+    } else if (answers.medical === 'company') {
+      strengthNote =
+        lang === 'bm'
+          ? 'Mempunyai kad perubatan syarikat ialah permulaan yang sangat membantu—dan mengambil 60 saat untuk menyemak pilihan hari ini menunjukkan anda peka tentang masa depan.'
+          : 'Having a company medical card is a helpful head start—and taking 60 seconds to check your options today shows you care about staying prepared.';
+    } else if (answers.medical === 'personal_low') {
+      strengthNote =
+        lang === 'bm'
+          ? 'Anda sudah pun memulakan perlindungan peribadi sendiri—itu tabiat kewangan yang sangat bagus!'
+          : 'You’ve already taken the step to own a personal medical card—that’s a great financial habit to have.';
+    } else {
+      strengthNote =
+        lang === 'bm'
+          ? 'Mengambil 60 saat untuk melihat gambaran kewangan anda hari ini sudah pun langkah pertama yang paling bijak—tiada tekanan, bermula ringkas itu lebih baik.'
+          : 'Taking 60 seconds to get clarity on your finances is already a smart first move—starting fresh means you can build something simple that actually fits your life.';
+    }
+
+    let nextStepTitle = '';
+    let nextStepDesc = '';
     let recommendedCalc: CalculatorId = 'medical';
 
     if (needsMedicalFirst) {
       recommendedCalc = 'medical';
-      blindSpotTitle =
+      nextStepTitle =
         answers.medical === 'company'
           ? lang === 'bm'
-            ? 'Kebergantungan pada Kad Perubatan Syarikat'
-            : 'Relying Only on a Company Medical Card'
+            ? 'Tambah Perisai Peribadi yang Ikut Anda Ke Mana Sahaja'
+            : 'Add a Personal Safety Net That Moves With You'
           : lang === 'bm'
-          ? 'Tiada Perisai Bil Hospital Peribadi'
-          : 'No Personal Hospital Bill Shield';
-      blindSpotDesc =
+          ? 'Bina Perisai Perubatan Ringkas supaya Simpanan Kekal Milik Anda'
+          : 'Keep Your Hard-Earned Savings Working for Your Goals';
+      nextStepDesc =
         answers.medical === 'company'
           ? lang === 'bm'
-            ? 'Kad syarikat biasanya mempunyai had tahunan rendah dan tamat serta-merta jika anda tukar kerja atau sakit berat. Pelan peribadi mengunci kelayakan kesihatan anda hari ini.'
-            : 'Company cards often have lower annual limits and vanish the day you change jobs or can no longer work. A personal shield locks in your health eligibility today.'
+            ? 'Kad syarikat sangat membantu ketika bekerja di sana. Mempunyai pelan peribadi kecil memberi anda kebebasan untuk bertukar kerjaya atau berehat pada bila-bila masa sambil mengunci kadar kesihatan anda hari ini.'
+            : 'Your company card is a great perk while you’re there. Pairing it with a personal plan gives you the freedom to switch jobs or take a break anytime, while locking in your healthy rates today.'
           : lang === 'bm'
-          ? 'Satu kemasukan hospital swasta untuk rawatan serius boleh mencecah RM 60,000–RM 150,000+. Tanpa perisai peribadi, simpanan bertahun-tahun boleh habis sekelip mata.'
-          : 'A single serious private hospital stay can easily reach RM 60,000–RM 150,000+. Without a personal shield, years of savings can vanish overnight.';
+          ? 'Dengan pelan perubatan asas yang sesuai bajet, anda tidak perlu menyentuh simpanan atau pelaburan sendiri jika perlukan rawatan hospital swasta—ketenangan fikiran yang mudah dan praktikal.'
+          : 'A simple, budget-friendly personal medical plan lets your savings stay focused on travel, investments, or family goals—giving you calm, practical peace of mind.';
     } else if (needsIncomeFirst) {
       recommendedCalc = 'income';
-      blindSpotTitle = isTakaful
+      nextStepTitle = isTakaful
         ? lang === 'bm'
-          ? 'Jurang Gantian Gaji & Hibah Keluarga'
-          : 'Income Replacement & Hibah Gap'
+          ? 'Kukuhkan Pelan Gantian Gaji & Hibah Keluarga'
+          : 'Strengthen Your Income & Family Hibah Cushion'
         : lang === 'bm'
-        ? 'Jurang Perlindungan Pendapatan & Sakit Kritikal'
-        : 'Income & Critical Illness Protection Gap';
-      blindSpotDesc =
+        ? 'Kukuhkan Kusyen Pendapatan & Pemulihan'
+        : 'Give Yourself Extra Recovery & Cashflow Freedom';
+      nextStepDesc =
         lang === 'bm'
-          ? 'Kad perubatan hanya membayar bil hospital—tetapi komitmen bulanan (rumah, kereta, belanja keluarga) tetap berjalan. Pelan gantian gaji melindungi aliran tunai anda.'
-          : 'A medical card only pays the hospital—your monthly bills (housing, loans, family expenses) still continue. Income/CI protection keeps cashflow alive.';
+          ? 'Kad perubatan menjaga bil hospital dengan baik, manakala pelan gantian pendapatan memastikan komitmen bulanan keluarga tetap berjalan lancar supaya anda boleh fokus berehat dan pulih dengan tenang.'
+          : 'Your medical card takes care of hospital bills, while an income/recovery cushion keeps everyday bills covered—so you and your loved ones can focus 100% on resting and recovering comfortably.';
     } else {
       recommendedCalc = 'waiting';
-      blindSpotTitle =
+      nextStepTitle =
         lang === 'bm'
-          ? 'Semak Had Lama & Kos Menunggu'
-          : 'Outdated Limits & Cost of Waiting';
-      blindSpotDesc =
+          ? 'Semakan Ringkas untuk Pastikan Pelan Kekal Optimum'
+          : 'A Quick Tune-Up to Keep Your Plan Future-Ready';
+      nextStepDesc =
         lang === 'bm'
-          ? 'Asas anda sudah baik! Langkah bijak seterusnya ialah menyemak sama ada had polisi lama masih sepadan dengan inflasi perubatan 12–15% setahun.'
-          : 'You have a good foundation! The smartest next move is checking if your existing limits still keep up with 12–15% annual medical inflation.';
+          ? 'Asas anda sudah mantap! Semakan santai setahun sekali membantu memastikan had perlindungan anda terus seiring dengan kos semasa dan matlamat baharu anda.'
+          : 'Your foundation is already solid! A quick annual check-in simply makes sure your coverage keeps pace with today’s costs and any new life goals you’re excited about.';
     }
 
     const budgetNum = Number(answers.budget || '200');
@@ -386,14 +431,15 @@ export const ProtectionCheckup: React.FC<Props> = ({
 
     const whatsappMessage =
       lang === 'bm'
-        ? `Hai ${advisorName}! Saya baru cuba Semakan Perlindungan 60-Saat anda:\n• Skor: ${score}/100 (${status.label})\n• Fokus utama: ${blindSpotTitle}\n• Situasi: ${stageLabel}\n• Perubatan semasa: ${medicalLabel}\n• Simpanan: ${runwayLabel}\n• Bajet selesa: ${budgetText}\n\nBoleh tunjukkan 2 pilihan ringkas yang sesuai dengan bajet saya?`
-        : `Hi ${advisorName}! I just tried your 60-Second Protection Checkup:\n• Score: ${score}/100 (${status.label})\n• #1 Blind Spot: ${blindSpotTitle}\n• Life Stage: ${stageLabel}\n• Current Medical: ${medicalLabel}\n• Savings Buffer: ${runwayLabel}\n• Comfort Budget: ${budgetText}\n\nCould you show me 2 simple options that fit my budget?`;
+        ? `Hai ${advisorName}! Saya baru cuba Panduan Perlindungan 60-Saat anda:\n• Gambaran: ${score}/100 (${status.label})\n• Langkah seterusnya: ${nextStepTitle}\n• Fasa hidup: ${stageLabel}\n• Sokongan perubatan: ${medicalLabel}\n• Kusyen simpanan: ${runwayLabel}\n• Bajet selesa: ${budgetText}\n\nBoleh kongsikan 2 pilihan ringkas dalam julat bajet ini untuk saya lihat dengan santai?`
+        : `Hi ${advisorName}! I just tried your 60-Second Protection Guide:\n• Snapshot: ${score}/100 (${status.label})\n• Smart Next Step: ${nextStepTitle}\n• Chapter: ${stageLabel}\n• Current Medical: ${medicalLabel}\n• Savings Comfort: ${runwayLabel}\n• Comfort Range: ${budgetText}\n\nCould you share 2 simple options around this range for me to explore at my own pace?`;
 
     return {
       score,
       status,
-      blindSpotTitle,
-      blindSpotDesc,
+      strengthNote,
+      nextStepTitle,
+      nextStepDesc,
       recommendedCalc,
       budgetNum,
       budgetText,
@@ -403,8 +449,8 @@ export const ProtectionCheckup: React.FC<Props> = ({
 
   const zeroPitchInvite =
     lang === 'bm'
-      ? `Hai! Saya baru siapkan alat Semakan Perlindungan 60-Saat ni (tiada login, tak perlu isi nombor telefon). Boleh tolong cuba & bagitahu sama ada skor dia rasa tepat tak? 👉 ${checkupShareUrl}`
-      : `Hey! I just put together a quick 60-second Malaysia Protection Checkup (no login, no phone number needed). Mind testing it and telling me if the score feels accurate? 👉 ${checkupShareUrl}`;
+      ? `Hai! Saya baru siapkan Panduan Perlindungan 60-Saat yang santai ni (tiada login, tak perlu isi nombor telefon). Boleh tolong cuba & bagitahu sama ada penjelasan dia senang faham tak? 👉 ${checkupShareUrl}`
+      : `Hey! I put together a calm 60-second Protection Guide (no login, no phone number needed) to help people visualize their coverage clearly. Mind testing it and telling me if it feels helpful? 👉 ${checkupShareUrl}`;
 
   const handleSelect = (
     key: keyof Answers,
@@ -448,13 +494,13 @@ export const ProtectionCheckup: React.FC<Props> = ({
             </div>
             <h2 className="text-base sm:text-lg font-bold text-slate-900">
               {lang === 'bm'
-                ? 'Kongsi pautan Semakan 60-Saat di WhatsApp Status / IG Story'
-                : 'Drop this 60-Second Checkup on WhatsApp Status, IG Story, or chats'}
+                ? 'Kongsi pautan Panduan 60-Saat di WhatsApp Status / IG Story'
+                : 'Drop this calm 60-Second Guide on WhatsApp Status, IG Story, or chats'}
             </h2>
             <p className="text-xs sm:text-sm text-slate-500">
               {lang === 'bm'
-                ? 'Prospek jawab 4 soalan santai, nampak jurang sendiri, dan tekan 1 butang untuk WhatsApp anda dengan bajet mereka siap diisi.'
-                : 'Prospects tap 4 quick answers, see their own blind spot, and tap 1 button to WhatsApp you with their budget already filled in.'}
+                ? 'Prospek jawab 4 soalan santai, lihat apa yang sudah baik + 1 langkah bijak, dan tekan 1 butang untuk WhatsApp anda.'
+                : 'Prospects tap 4 calm answers, see what they’re already doing well + 1 smart next step, and tap 1 button to message you.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -506,8 +552,8 @@ export const ProtectionCheckup: React.FC<Props> = ({
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-90">
               <ClipboardCheck className="w-4 h-4" />
               {lang === 'bm'
-                ? `Semakan ${term.protection} 60-Saat`
-                : `60-Second ${term.productLabel} Checkup`}
+                ? `Panduan ${term.protection} 60-Saat`
+                : `60-Second ${term.productLabel} Guide`}
             </div>
             {step > 0 && (
               <button
@@ -516,27 +562,27 @@ export const ProtectionCheckup: React.FC<Props> = ({
                 className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 px-3 py-1 text-xs font-semibold transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                {lang === 'bm' ? 'Mula Semula' : 'Restart'}
+                {lang === 'bm' ? 'Mula Semula' : 'Start Over'}
               </button>
             )}
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold mt-2 leading-tight">
             {isComplete
               ? lang === 'bm'
-                ? 'Keputusan Semakan Perlindungan Anda'
-                : 'Your Protection Reality Check'
+                ? 'Gambaran Perlindungan Peribadi Anda'
+                : 'Your Personal Protection Snapshot'
               : lang === 'bm'
-              ? 'Adakah perlindungan anda cukup untuk kos 2026/2027?'
-              : 'Would your current safety net actually hold up today?'}
+              ? 'Lihat gambaran perlindungan anda dalam 60 saat'
+              : 'See your protection snapshot in 60 seconds'}
           </h1>
           <p className="text-xs sm:text-sm opacity-90 mt-1">
             {isComplete
               ? lang === 'bm'
-                ? 'Ambil masa anda—panduan ini hanya untuk membantu anda melihat kedudukan semasa dengan jelas dan tenang.'
-                : 'Take your time—this guide is simply here to help you see where you stand clearly, at your own pace.'
+                ? 'Ambil masa anda—panduan ini hanya untuk membantu anda melihat apa yang sudah baik dan langkah seterusnya dengan tenang.'
+                : 'Take your time—this guide is simply here to highlight what’s already working and one calm next step.'
               : lang === 'bm'
-              ? '4 soalan santai • Tiada jawapan salah • Tiada nombor telefon diperlukan • Hanya untuk bantu anda faham'
-              : '4 quick taps • No right or wrong answers • No signup needed • Built simply to help you see clearly'}
+              ? '4 pilihan pantas • Tiada jawapan salah • Tiada nombor telefon diperlukan • Hanya untuk bantu anda faham'
+              : '4 quick taps • No right or wrong answers • No signup needed • Built simply to bring clarity'}
           </p>
 
           {/* Progress Bar */}
@@ -596,13 +642,13 @@ export const ProtectionCheckup: React.FC<Props> = ({
                   onClick={() => setStep((s) => Math.max(0, s - 1))}
                   className="text-xs font-semibold text-slate-500 hover:text-slate-800 transition"
                 >
-                  ← {lang === 'bm' ? 'Soalan sebelumnya' : 'Previous question'}
+                  ← {lang === 'bm' ? 'Langkah sebelumnya' : 'Previous step'}
                 </button>
               )}
             </div>
           ) : (
-            <div className="space-y-6">
-              {/* Score Banner */}
+            <div className="space-y-5">
+              {/* Calm Snapshot Banner */}
               <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 rounded-2xl btn-primary flex flex-col items-center justify-center shrink-0 shadow-sm">
@@ -614,16 +660,16 @@ export const ProtectionCheckup: React.FC<Props> = ({
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                       {lang === 'bm'
-                        ? 'Skor Kesediaan Perlindungan'
-                        : 'Protection Readiness Score'}
+                        ? 'Gambaran Ketenangan Anda'
+                        : 'Your Peace-of-Mind Snapshot'}
                     </div>
                     <span
                       className={`inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${result.status.color}`}
                     >
-                      {result.score < 70 ? (
-                        <ShieldAlert className="w-3.5 h-3.5" />
-                      ) : (
+                      {result.score >= 72 ? (
                         <ShieldCheck className="w-3.5 h-3.5" />
+                      ) : (
+                        <Compass className="w-3.5 h-3.5" />
                       )}
                       {result.status.label}
                     </span>
@@ -632,7 +678,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
 
                 <div className="text-left sm:text-right">
                   <div className="text-xs text-slate-500 font-medium">
-                    {lang === 'bm' ? 'Bajet Selesa Anda' : 'Your Comfort Budget'}
+                    {lang === 'bm' ? 'Julat Selesa Anda' : 'Your Comfort Range'}
                   </div>
                   <div className="text-base font-extrabold text-primary-token">
                     {result.budgetText}
@@ -640,28 +686,45 @@ export const ProtectionCheckup: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* #1 Blind Spot */}
+              {/* 1. Validate What They're Already Doing Well */}
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5 flex items-start gap-3">
+                <HeartHandshake className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                    {lang === 'bm'
+                      ? 'Apa yang Anda Sudah Lakukan dengan Baik'
+                      : 'What You’re Already Doing Well'}
+                  </div>
+                  <p className="text-sm text-slate-700 mt-1 leading-relaxed">
+                    {result.strengthNote}
+                  </p>
+                </div>
+              </div>
+
+              {/* 2. Calm, Empowering Smart Next Step */}
               <div className="rounded-2xl border-2 border-accent-token bg-white p-5 space-y-2">
                 <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-accent-token">
-                  <AlertTriangle className="w-4 h-4" />
-                  {lang === 'bm' ? 'Jurang #1 Anda' : 'Your #1 Blind Spot'}
+                  <Lightbulb className="w-4 h-4" />
+                  {lang === 'bm'
+                    ? '1 Langkah Bijak Seterusnya'
+                    : 'Your #1 Smart Next Step'}
                 </div>
                 <h3 className="text-lg font-bold text-slate-900">
-                  {result.blindSpotTitle}
+                  {result.nextStepTitle}
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
-                  {result.blindSpotDesc}
+                  {result.nextStepDesc}
                 </p>
               </div>
 
-              {/* Primary CTA */}
-              <div className="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-5 space-y-3">
+              {/* Supportive, Zero-Pressure CTA */}
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3">
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                   <div className="text-sm text-slate-700 leading-relaxed">
                     {lang === 'bm'
-                      ? `Ada soalan atau nak kami bantu terangkan dengan tenang? ${advisorName} boleh sediakan 2 pilihan ringkas dalam bajet ${result.budgetText} untuk anda bandingkan—tiada paksaan langsung.`
-                      : `Have questions or want a hand walking through this? ${advisorName} is happy to share 2 simple options inside your ${result.budgetText} comfort zone so you can compare at your own pace—zero obligation.`}
+                      ? `Ingin terokai 2 pilihan ringkas dalam julat ${result.budgetText}—sekadar untuk lihat apa yang sesuai untuk anda? ${advisorName} sedia membantu dengan santai, tiada paksaan langsung.`
+                      : `Curious to see 2 simple options inside your ${result.budgetText} range—just to explore what’s possible? ${advisorName} is happy to walk you through them at your own pace, with zero obligation.`}
                   </div>
                 </div>
 
@@ -677,8 +740,8 @@ export const ProtectionCheckup: React.FC<Props> = ({
                   >
                     <MessageCircle className="w-4 h-4" />
                     {lang === 'bm'
-                      ? `Hantar Skor ke ${advisorName} (2 Pilihan Ringkas)`
-                      : `Send Score to ${advisorName} for 2 Simple Options`}
+                      ? `Terokai 2 Pilihan Ringkas dengan ${advisorName}`
+                      : `Explore 2 Simple Options with ${advisorName}`}
                   </a>
 
                   {!isClientView && (
@@ -687,7 +750,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
                       onClick={() =>
                         onJumpToDecisionWithBudget(
                           result.budgetNum,
-                          result.blindSpotTitle
+                          result.nextStepTitle
                         )
                       }
                       className="inline-flex items-center gap-2 rounded-xl btn-accent px-4 py-3 text-sm font-bold shadow-sm transition"
@@ -706,8 +769,8 @@ export const ProtectionCheckup: React.FC<Props> = ({
                   >
                     <BarChart3 className="w-4 h-4" />
                     {lang === 'bm'
-                      ? 'Lihat Kalkulator Berkaitan'
-                      : 'Explore Matching Calculator'}
+                      ? 'Lihat Visual Berkaitan'
+                      : 'Explore Visual Breakdown'}
                   </button>
                 </div>
               </div>
