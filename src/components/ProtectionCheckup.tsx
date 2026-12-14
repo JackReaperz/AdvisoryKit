@@ -1,12 +1,24 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Building2,
   Check,
+  Clock,
+  Coffee,
   Copy,
+  CreditCard,
+  Crown,
+  HeartHandshake,
+  Home,
   Link2,
   MessageCircle,
   RotateCcw,
+  Shield,
+  ShieldCheck,
   Sparkles,
+  User,
+  Users,
+  Wallet,
 } from 'lucide-react';
 import { CalculatorId, Language, PlanMode } from '../types';
 import { getTerm } from '../data/translations';
@@ -66,6 +78,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
         options: [
           {
             id: 'single' as StageId,
+            Icon: User,
             label: lang === 'bm' ? 'Diri sendiri dahulu' : 'Myself first',
             sub:
               lang === 'bm'
@@ -74,6 +87,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
           },
           {
             id: 'parents' as StageId,
+            Icon: HeartHandshake,
             label:
               lang === 'bm'
                 ? 'Turut membantu ibu bapa'
@@ -85,6 +99,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
           },
           {
             id: 'family' as StageId,
+            Icon: Users,
             label: lang === 'bm' ? 'Pasangan & anak-anak' : 'Partner & growing family',
             sub:
               lang === 'bm'
@@ -93,6 +108,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
           },
           {
             id: 'breadwinner' as StageId,
+            Icon: Home,
             label:
               lang === 'bm'
                 ? 'Keluarga + komitmen rumah / pinjaman'
@@ -114,6 +130,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
         options: [
           {
             id: 'none' as MedicalId,
+            Icon: Sparkles,
             label:
               lang === 'bm'
                 ? 'Baru nak mula (tiada kad peribadi)'
@@ -125,6 +142,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
           },
           {
             id: 'company' as MedicalId,
+            Icon: Building2,
             label:
               lang === 'bm'
                 ? 'Kad perubatan syarikat sahaja'
@@ -136,6 +154,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
           },
           {
             id: 'personal_low' as MedicalId,
+            Icon: CreditCard,
             label:
               lang === 'bm'
                 ? 'Kad peribadi (lama / tak pasti hadnya)'
@@ -147,6 +166,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
           },
           {
             id: 'personal_high' as MedicalId,
+            Icon: ShieldCheck,
             label:
               lang === 'bm'
                 ? 'Kad peribadi had tinggi (RM 1J+)'
@@ -168,6 +188,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
         options: [
           {
             id: 'under3' as RunwayId,
+            Icon: Clock,
             label: lang === 'bm' ? 'Bawah 3 bulan' : 'Under 3 months',
             sub:
               lang === 'bm'
@@ -176,6 +197,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
           },
           {
             id: '3to6' as RunwayId,
+            Icon: Wallet,
             label: lang === 'bm' ? '3 hingga 6 bulan' : '3 to 6 months',
             sub:
               lang === 'bm'
@@ -184,6 +206,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
           },
           {
             id: '6to12' as RunwayId,
+            Icon: Shield,
             label: lang === 'bm' ? '6 hingga 12 bulan' : '6 to 12 months',
             sub:
               lang === 'bm'
@@ -192,6 +215,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
           },
           {
             id: 'over12' as RunwayId,
+            Icon: ShieldCheck,
             label: lang === 'bm' ? 'Lebih 12 bulan' : 'Over 12 months',
             sub:
               lang === 'bm'
@@ -210,21 +234,25 @@ export const ProtectionCheckup: React.FC<Props> = ({
         options: [
           {
             id: '120' as BudgetId,
+            Icon: Coffee,
             label: 'RM 100 – RM 150 / mo',
             sub: lang === 'bm' ? '~RM 4–5 sehari · Ringkas & mesra bajet' : '~RM 4–5/day · Light & budget-friendly',
           },
           {
             id: '200' as BudgetId,
+            Icon: Shield,
             label: 'RM 150 – RM 250 / mo',
             sub: lang === 'bm' ? '~RM 6–8 sehari · Keseimbangan paling popular' : '~RM 6–8/day · Most popular balance',
           },
           {
             id: '300' as BudgetId,
+            Icon: ShieldCheck,
             label: 'RM 250 – RM 400 / mo',
             sub: lang === 'bm' ? '~RM 9–13 sehari · Perubatan + Gantian Gaji' : '~RM 9–13/day · Medical + Income shield',
           },
           {
             id: '450' as BudgetId,
+            Icon: Crown,
             label: 'RM 400+ / mo',
             sub: lang === 'bm' ? 'Perlindungan menyeluruh keluarga & warisan' : 'Comprehensive family & legacy planning',
           },
@@ -511,26 +539,32 @@ export const ProtectionCheckup: React.FC<Props> = ({
             </h1>
           </div>
 
-          {/* Seamless Hairline-Separated Options (Zero Box Clutter) */}
+          {/* Seamless Hairline-Separated Options with Minimalist Line Icons */}
           <div className="divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
-            {questions[step].options.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => handleSelect(questions[step].key, opt.id)}
-                className="group w-full py-5 px-2 text-left flex items-center justify-between gap-4 hover:pl-4 transition-all duration-200"
-              >
-                <div className="space-y-0.5">
-                  <div className="text-base sm:text-lg font-medium text-slate-900 group-hover:text-primary-token transition">
-                    {opt.label}
+            {questions[step].options.map((opt) => {
+              const Icon = opt.Icon;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => handleSelect(questions[step].key, opt.id)}
+                  className="group w-full py-5 px-2 text-left flex items-center justify-between gap-4 hover:pl-4 transition-all duration-200"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <Icon className="w-4 h-4 text-slate-400 group-hover:text-primary-token mt-1 shrink-0 transition" />
+                    <div className="space-y-0.5">
+                      <div className="text-base sm:text-lg font-medium text-slate-900 group-hover:text-primary-token transition">
+                        {opt.label}
+                      </div>
+                      <div className="text-xs sm:text-sm text-slate-500">
+                        {opt.sub}
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-xs sm:text-sm text-slate-500">
-                    {opt.sub}
-                  </div>
-                </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-primary-token group-hover:translate-x-1 transition shrink-0" />
-              </button>
-            ))}
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-primary-token group-hover:translate-x-1 transition shrink-0" />
+                </button>
+              );
+            })}
           </div>
         </div>
       ) : (

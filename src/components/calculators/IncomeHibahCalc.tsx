@@ -7,7 +7,6 @@ import {
   Lock,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
 } from 'lucide-react';
 import { IncomeCalcState, Language, PlanMode } from '../../types';
 import { getTerm } from '../../data/translations';
@@ -27,11 +26,8 @@ interface Props {
 
 const HOUSEHOLD_SCENARIOS = [
   {
-    emoji: '🧑',
     labelEn: 'Young Working Adult',
-    labelBm: 'Dewasa Bekerja (Bujang)',
-    subEn: 'RM 4k income • RM 2.5k bills',
-    subBm: 'Gaji RM 4k • Bil RM 2.5k',
+    labelBm: 'Dewasa Bekerja',
     monthlyIncome: 4000,
     monthlyExpenses: 2500,
     yearsToProtect: 5,
@@ -39,11 +35,8 @@ const HOUSEHOLD_SCENARIOS = [
     liquidSavings: 10000,
   },
   {
-    emoji: '🏡',
     labelEn: 'Supporting Parents',
     labelBm: 'Bantu Ibu Bapa',
-    subEn: 'RM 6k income • RM 4k bills',
-    subBm: 'Gaji RM 6k • Bil RM 4k',
     monthlyIncome: 6000,
     monthlyExpenses: 4000,
     yearsToProtect: 10,
@@ -51,11 +44,8 @@ const HOUSEHOLD_SCENARIOS = [
     liquidSavings: 20000,
   },
   {
-    emoji: '👨‍👩‍👧',
     labelEn: 'Young Family + Home',
-    labelBm: 'Keluarga Muda + Rumah',
-    subEn: 'RM 8.5k income • RM 6k bills',
-    subBm: 'Gaji RM 8.5k • Bil RM 6k',
+    labelBm: 'Keluarga + Rumah',
     monthlyIncome: 8500,
     monthlyExpenses: 6000,
     yearsToProtect: 10,
@@ -63,11 +53,8 @@ const HOUSEHOLD_SCENARIOS = [
     liquidSavings: 30000,
   },
   {
-    emoji: '💼',
     labelEn: 'Main Breadwinner',
-    labelBm: 'Ketua Keluarga Utama',
-    subEn: 'RM 15k income • RM 10k bills',
-    subBm: 'Gaji RM 15k • Bil RM 10k',
+    labelBm: 'Ketua Keluarga',
     monthlyIncome: 15000,
     monthlyExpenses: 10000,
     yearsToProtect: 12,
@@ -104,18 +91,15 @@ export const IncomeHibahCalc: React.FC<Props> = ({
   const runwayYears = withHibahShield
     ? state.yearsToProtect.toFixed(1)
     : (runwayMonths / 12).toFixed(1);
-  const coveredPct =
-    withHibahShield
-      ? 100
-      : totalNeed > 0
-      ? Math.min(100, Math.round((totalResources / totalNeed) * 100))
-      : 100;
+  const coveredPct = withHibahShield
+    ? 100
+    : totalNeed > 0
+    ? Math.min(100, Math.round((totalResources / totalNeed) * 100))
+    : 100;
   const uncoveredMonths = withHibahShield
     ? 0
     : Math.max(0, state.yearsToProtect * 12 - runwayMonths);
   const uncoveredYears = (uncoveredMonths / 12).toFixed(1);
-  const recommendedMinBudget = Math.round(state.monthlyIncome * 0.05);
-  const recommendedMaxBudget = Math.round(state.monthlyIncome * 0.1);
 
   const billHome = Math.round(state.monthlyExpenses * 0.45);
   const billLiving = Math.round(state.monthlyExpenses * 0.35);
@@ -123,51 +107,231 @@ export const IncomeHibahCalc: React.FC<Props> = ({
 
   const summaryText =
     lang === 'bm'
-      ? `*Ringkasan Analisis ${term.estateAction} & Jurang Pendapatan*\n` +
-        `• Pendapatan Bulanan: ${formatRM(state.monthlyIncome)}\n` +
-        `• Komitmen Keluarga: ${formatRM(state.monthlyExpenses)} / bulan\n` +
-        `• Tempoh Perlindungan: ${state.yearsToProtect} tahun\n` +
-        `• Jumlah Keperluan Keluarga: ${formatRM(totalNeed)}\n` +
-        `• Perlindungan & Simpanan Sedia Ada: ${formatRM(totalResources)} (bertahan ~${runwayYears} tahun)\n` +
-        `• *Jurang Perlindungan Disyorkan: ${formatRM(protectionGap)}*\n` +
-        `• Cadangan Bajet Selesa (5–10% gaji): ${formatRM(recommendedMinBudget)} – ${formatRM(recommendedMaxBudget)} / bulan\n\n` +
-        `_Ilustrasi pendidikan oleh ${advisorName || 'Perunding Anda'}._`
-      : `*${term.estateAction} & Income Protection Gap Summary*\n` +
-        `• Monthly Income: ${formatRM(state.monthlyIncome)}\n` +
-        `• Monthly Family Expenses: ${formatRM(state.monthlyExpenses)} / mo\n` +
-        `• Protection Horizon: ${state.yearsToProtect} years\n` +
-        `• Total Family Need: ${formatRM(totalNeed)}\n` +
-        `• Current Coverage & Savings: ${formatRM(totalResources)} (lasts ~${runwayYears} yrs)\n` +
-        `• *Recommended Protection Gap: ${formatRM(protectionGap)}*\n` +
-        `• Comfort Budget Benchmark (5–10% income): ${formatRM(recommendedMinBudget)} – ${formatRM(recommendedMaxBudget)} / mo\n\n` +
-        `_Educational illustration prepared by ${advisorName || 'Your Advisor'}._`;
+      ? `*Ringkasan ${term.estateAction} & Aliran Tunai Keluarga*\n` +
+        `• Komitmen Bulanan: ${formatRM(state.monthlyExpenses)} × ${state.yearsToProtect} tahun = ${formatRM(totalNeed)}\n` +
+        `• Dana Sedia Ada: ${formatRM(totalResources)} (bertahan ~${(Math.floor(totalResources / Math.max(1, state.monthlyExpenses)) / 12).toFixed(1)} thn)\n` +
+        `• *Jurang Perlindungan: ${formatRM(protectionGap)}*\n\n` +
+        `_Ilustrasi visual oleh ${advisorName || 'Perunding Anda'}._`
+      : `*${term.estateAction} & Family Cashflow Summary*\n` +
+        `• Monthly Expenses: ${formatRM(state.monthlyExpenses)} × ${state.yearsToProtect} yrs = ${formatRM(totalNeed)}\n` +
+        `• Current Cover + Savings: ${formatRM(totalResources)}\n` +
+        `• *Protection Gap: ${formatRM(protectionGap)}*\n\n` +
+        `_Visual guide prepared by ${advisorName || 'Your Advisor'}._`;
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Controls (Second on mobile so visual payoff hits first) */}
-        <div className="order-2 lg:order-1 lg:col-span-5 pt-2 space-y-5 lg:border-r border-slate-200/80 lg:pr-6">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
+    <div className="space-y-8">
+      {/* Visual Hero Output — Exact Same Open Editorial Canvas as Medical Shield */}
+      <div ref={captureRef} className="space-y-7">
+        {/* Top Row: Interactive Before vs After Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="inline-flex rounded-full glass-nav-pill p-1">
+            <button
+              type="button"
+              onClick={() => setWithHibahShield(false)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition ${
+                !withHibahShield
+                  ? 'btn-editorial-cta'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Lock className="w-3.5 h-3.5" />
+              {lang === 'bm' ? 'Keadaan Semasa' : 'Current Setup'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setWithHibahShield(true)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition ${
+                withHibahShield
+                  ? 'btn-editorial-cta'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
               {lang === 'bm'
-                ? `Kalkulator ${term.estateAction} & Gantian Gaji`
-                : `${term.estateAction} & Income Replacement`}
-            </h2>
-            <p className="text-sm text-slate-500 mt-1">
+                ? `Dengan ${term.estateAction}`
+                : `With ${term.estateAction}`}
+            </button>
+          </div>
+
+          <span className="editorial-kicker">
+            {coveredPct}% {lang === 'bm' ? 'TERLINDUNG' : 'COVERED'}
+          </span>
+        </div>
+
+        {/* Big Clay-Style Editorial KPI Row */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-6 border-b border-slate-200/80">
+          <div className="space-y-1">
+            <div className="editorial-kicker">
+              {lang === 'bm' ? 'JURANG PERLINDUNGAN' : 'PROTECTION GAP'}
+            </div>
+            <div
+              className={`font-editorial text-4xl sm:text-5xl leading-none ${
+                effectiveGap === 0 ? 'text-emerald-400' : 'text-amber-400'
+              }`}
+            >
+              {formatRM(effectiveGap)}
+            </div>
+            <div className="text-xs text-slate-500">
+              {effectiveGap === 0
+                ? lang === 'bm'
+                  ? '100% dilindungi'
+                  : '100% protected'
+                : lang === 'bm'
+                ? `Cadangan ${term.estateAction}`
+                : `Suggested ${term.estateAction}`}
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div className="editorial-kicker">
+              {lang === 'bm' ? 'TEMPOH BERTAHAN' : 'FAMILY RUNWAY'}
+            </div>
+            <div className="font-editorial text-4xl sm:text-5xl text-slate-900 leading-none">
+              {runwayYears}{' '}
+              <span className="font-sans text-xs font-semibold text-slate-500">
+                {lang === 'bm' ? 'thn' : 'yrs'}
+              </span>
+            </div>
+            <div className="text-xs text-slate-500">
+              {runwayMonths} {lang === 'bm' ? 'bulan komitmen' : 'months of bills'}
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <div className="editorial-kicker">
+              {lang === 'bm' ? 'SASARAN KELUARGA' : 'TOTAL FAMILY NEED'}
+            </div>
+            <div className="font-editorial text-4xl sm:text-5xl text-slate-900 leading-none">
+              {formatRM(totalNeed)}
+            </div>
+            <div className="text-xs text-slate-500">
+              {formatRM(state.monthlyExpenses)} × {state.yearsToProtect}{' '}
+              {lang === 'bm' ? 'thn' : 'yrs'}
+            </div>
+          </div>
+        </div>
+
+        {/* Open-Canvas Runway Bar (No Heavy Box) */}
+        <div className="space-y-2.5">
+          <div className="flex justify-between items-baseline text-xs">
+            <span className="font-medium text-slate-700">
+              {effectiveGap === 0
+                ? lang === 'bm'
+                  ? `Semua ${state.yearsToProtect} tahun bil keluarga terjamin penuh`
+                  : `All ${state.yearsToProtect} years of household bills stay covered`
+                : lang === 'bm'
+                ? `${runwayYears} thn tersedia · ${uncoveredYears} thn masih terdedah`
+                : `${runwayYears} yrs covered · ${uncoveredYears} yrs left exposed`}
+            </span>
+            <span className="text-slate-500">
+              {formatRM(effectiveResources)} / {formatRM(totalNeed)}
+            </span>
+          </div>
+          <div className="h-2 w-full rounded-full bg-amber-400/25 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-emerald-400 transition-all duration-500"
+              style={{ width: `${coveredPct}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Hairline-Separated Monthly Bills Breakdown (Zero Boxes) */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-5 border-t border-b border-slate-200/80">
+          {[
+            {
+              Icon: Home,
+              title: lang === 'bm' ? 'Rumah & Utiliti' : 'Home & Utilities',
+              amt: billHome,
+              sub: lang === 'bm' ? 'Ansuran, sewa, bil' : 'Mortgage, rent, utilities',
+            },
+            {
+              Icon: ShoppingBag,
+              title: lang === 'bm' ? 'Makan & Harian' : 'Groceries & Living',
+              amt: billLiving,
+              sub: lang === 'bm' ? 'Dapur, petrol, harian' : 'Food, transport, daily',
+            },
+            {
+              Icon: GraduationCap,
+              title: lang === 'bm' ? 'Keluarga & Pinjaman' : 'Family & Loans',
+              amt: billFamily,
+              sub: lang === 'bm' ? 'Ibu bapa, anak, kereta' : 'Parents, kids, loans',
+            },
+          ].map(({ Icon, title, amt, sub }) => (
+            <div key={title} className="flex items-start gap-3">
+              <Icon
+                className={`w-4 h-4 shrink-0 mt-1 ${
+                  effectiveGap === 0 ? 'text-emerald-400' : 'text-amber-400'
+                }`}
+              />
+              <div className="space-y-0.5">
+                <div className="text-xs font-semibold text-slate-900">{title}</div>
+                <div
+                  className={`font-editorial text-2xl leading-tight ${
+                    effectiveGap === 0 ? 'text-emerald-400' : 'text-amber-400'
+                  }`}
+                >
+                  ~{formatRM(amt)}
+                  <span className="font-sans text-[11px] text-slate-500">
+                    /{lang === 'bm' ? 'bln' : 'mo'}
+                  </span>
+                </div>
+                <div className="text-[11px] text-slate-500">
+                  {effectiveGap === 0
+                    ? lang === 'bm'
+                      ? '✓ Terlindung penuh'
+                      : '✓ Fully covered'
+                    : sub}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Hairline 2-Column Faraid / Frozen Estate vs Hibah Comparison */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-1.5 font-semibold text-rose-400">
+              <Clock className="w-3.5 h-3.5" />
               {lang === 'bm'
-                ? 'Pilih situasi yang paling dekat dengan anda (atau laras angka sendiri) untuk lihat berapa lama keluarga mampu bertahan.'
-                : 'Pick the closest household scenario below (or fine-tune) to see how long monthly bills stay covered if income stops.'}
+                ? isTakaful
+                  ? 'Tanpa Hibah · Dibekukan 6–24+ bulan'
+                  : 'Tanpa Penamaan · Probet 6–24+ bulan'
+                : isTakaful
+                ? 'Without Hibah · Frozen 6–24+ months'
+                : 'Without Nomination · Probate 6–24+ months'}
+            </div>
+            <p className="text-slate-500 leading-relaxed">
+              {lang === 'bm'
+                ? 'Akaun bank & aset dibekukan semasa proses pusaka sedangkan bil bulanan keluarga terus berjalan.'
+                : 'Bank accounts & assets freeze during estate settlement while monthly family bills continue.'}
             </p>
           </div>
 
-          {/* Real-Life Household Scenarios */}
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-1.5 font-semibold text-emerald-400">
+              <CheckCircle2 className="w-3.5 h-3.5" />
               {lang === 'bm'
-                ? 'Pilih Situasi Isi Rumah'
-                : 'Pick a Real-Life Household Scenario'}
+                ? `${term.estateAction} · Tunai terus 14–30 hari bekerja`
+                : `${term.estateAction} · Direct cash in 14–30 working days`}
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <p className="text-slate-500 leading-relaxed">
+              {lang === 'bm'
+                ? 'Dibayar terus kepada orang tersayang tanpa beku — menjaga aliran tunai keluarga serta-merta.'
+                : 'Paid directly to your chosen loved ones without estate freeze delays — immediate cashflow.'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Minimal Borderless Controls Below Visual — Matching Medical Shield! */}
+      <div className="pt-6 border-t border-slate-200/80 grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Household Scenario Chips */}
+        <div className="space-y-4">
+          <div className="space-y-2.5">
+            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
+              {lang === 'bm' ? 'Pilih Situasi Isi Rumah' : 'Select Household Scenario'}
+            </div>
+            <div className="flex flex-wrap gap-2">
               {HOUSEHOLD_SCENARIOS.map((sc) => {
                 const active =
                   state.monthlyIncome === sc.monthlyIncome &&
@@ -185,484 +349,113 @@ export const IncomeHibahCalc: React.FC<Props> = ({
                         liquidSavings: sc.liquidSavings,
                       })
                     }
-                    className={`rounded-xl border px-3 py-2 text-left transition ${
-                      active
-                        ? 'btn-primary border-primary-token shadow-sm'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                      active ? 'editorial-chip editorial-chip-active' : 'editorial-chip'
                     }`}
                   >
-                    <div className="text-xs font-bold leading-tight flex items-center gap-1.5">
-                      <span>{sc.emoji}</span>
-                      <span>{lang === 'bm' ? sc.labelBm : sc.labelEn}</span>
-                    </div>
-                    <div
-                      className={`text-[11px] font-semibold mt-0.5 ${
-                        active ? 'opacity-90' : 'text-slate-500'
-                      }`}
-                    >
-                      {lang === 'bm' ? sc.subBm : sc.subEn}
-                    </div>
+                    {lang === 'bm' ? sc.labelBm : sc.labelEn}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="space-y-4">
-            {/* Monthly Income */}
-            <div>
-              <div className="flex justify-between text-sm mb-1.5">
-                <label className="font-medium text-slate-700">
-                  {lang === 'bm' ? 'Gaji / Pendapatan Bulanan' : 'Monthly Income'}
-                </label>
-                <span className="font-bold text-slate-900">
-                  {formatRM(state.monthlyIncome)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={2000}
-                max={30000}
-                step={500}
-                value={state.monthlyIncome}
-                onChange={(e) =>
-                  onChange({ ...state, monthlyIncome: Number(e.target.value) })
-                }
-                className={`w-full ${sliderClass}`}
-              />
-            </div>
-
-            {/* Monthly Family Expenses */}
-            <div>
-              <div className="flex justify-between text-sm mb-1.5">
-                <label className="font-medium text-slate-700">
-                  {lang === 'bm'
-                    ? 'Perbelanjaan & Komitmen Bulanan'
-                    : 'Monthly Household Expenses'}
-                </label>
-                <span className="font-bold text-slate-900">
-                  {formatRM(state.monthlyExpenses)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={1000}
-                max={25000}
-                step={250}
-                value={state.monthlyExpenses}
-                onChange={(e) =>
-                  onChange({ ...state, monthlyExpenses: Number(e.target.value) })
-                }
-                className={`w-full ${sliderClass}`}
-              />
-            </div>
-
-            {/* Years to Protect */}
-            <div>
-              <div className="flex justify-between text-sm mb-1.5">
-                <label className="font-medium text-slate-700">
-                  {lang === 'bm'
-                    ? 'Tempoh Gantian Pendapatan'
-                    : 'Years of Income Protection'}
-                </label>
-                <span className="font-bold text-slate-900">
-                  {state.yearsToProtect} {lang === 'bm' ? 'tahun' : 'years'}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={3}
-                max={20}
-                step={1}
-                value={state.yearsToProtect}
-                onChange={(e) =>
-                  onChange({ ...state, yearsToProtect: Number(e.target.value) })
-                }
-                className={`w-full ${sliderClass}`}
-              />
-            </div>
-
-            {/* Existing Coverage */}
-            <div>
-              <div className="flex justify-between text-sm mb-1.5">
-                <label className="font-medium text-slate-700">
-                  {lang === 'bm'
-                    ? `Perlindungan ${term.productLabel} Sedia Ada`
-                    : `Existing ${term.productLabel} Coverage`}
-                </label>
-                <span className="font-bold text-slate-900">
-                  {formatRM(state.existingCoverage)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={1000000}
-                step={25000}
-                value={state.existingCoverage}
-                onChange={(e) =>
-                  onChange({
-                    ...state,
-                    existingCoverage: Number(e.target.value),
-                  })
-                }
-                className={`w-full ${sliderClass}`}
-              />
-            </div>
-
-            {/* Liquid Savings */}
-            <div>
-              <div className="flex justify-between text-sm mb-1.5">
-                <label className="font-medium text-slate-700">
-                  {lang === 'bm'
-                    ? 'Simpanan Tunai Mudah Cair (ASB / Bank)'
-                    : 'Liquid Cash Savings (Bank / FD)'}
-                </label>
-                <span className="font-bold text-slate-900">
-                  {formatRM(state.liquidSavings)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={500000}
-                step={10000}
-                value={state.liquidSavings}
-                onChange={(e) =>
-                  onChange({ ...state, liquidSavings: Number(e.target.value) })
-                }
-                className={`w-full ${sliderClass}`}
-              />
-            </div>
-          </div>
-
-          {/* Comfort Budget Box */}
-          <div className="rounded-xl bg-slate-50 border border-accent-token p-3.5 flex items-start gap-3">
-            <Sparkles className="w-5 h-5 shrink-0 mt-0.5 text-accent-token" />
-            <div className="text-xs text-slate-600 leading-relaxed">
-              <span className="font-semibold text-slate-900">
-                {lang === 'bm'
-                  ? 'Panduan Bajet Selesa (5%–10% gaji): '
-                  : 'Comfort Budget Rule (5%–10% of income): '}
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
+                {lang === 'bm' ? 'Komitmen Bulanan' : 'Monthly Expenses'}
               </span>
-              <span className="font-bold text-slate-900">
-                {formatRM(recommendedMinBudget)} – {formatRM(recommendedMaxBudget)}
+              <span className="font-semibold text-primary-token">
+                {formatRM(state.monthlyExpenses)}
               </span>
-              /{lang === 'bm' ? 'bln' : 'mo'}.{' '}
-              {lang === 'bm'
-                ? 'Perlindungan baik melindungi gaji tanpa membebankan bajet bulanan.'
-                : 'Good protection shields 100% of your income without straining cashflow.'}
+            </div>
+            <input
+              type="range"
+              min={1000}
+              max={25000}
+              step={250}
+              value={state.monthlyExpenses}
+              onChange={(e) =>
+                onChange({ ...state, monthlyExpenses: Number(e.target.value) })
+              }
+              className={`w-full ${sliderClass}`}
+            />
+            <div className="flex justify-between text-[10px] text-slate-500">
+              <span>RM 1k</span>
+              <span>RM 25k</span>
             </div>
           </div>
         </div>
 
-        {/* Right Visual Output Card (First on mobile — Borderless Editorial Canvas!) */}
-        <div
-          ref={captureRef}
-          className="order-1 lg:order-2 lg:col-span-7 flex flex-col justify-between space-y-6"
-        >
-          {/* Interactive Before vs After Hibah Shield Toggle */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="editorial-kicker">
-              {lang === 'bm'
-                ? `LIHAT KESAN ${term.estateAction.toUpperCase()}`
-                : `COMPARE ${term.estateAction.toUpperCase()}`}
+        {/* Fine-Tune Sliders */}
+        <div className="space-y-4">
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
+                {lang === 'bm' ? 'Tempoh Perlindungan' : 'Years to Protect'}
+              </span>
+              <span className="font-semibold text-primary-token">
+                {state.yearsToProtect} {lang === 'bm' ? 'thn' : 'yrs'}
+              </span>
             </div>
-            <div className="inline-flex rounded-full glass-nav-pill p-1">
-              <button
-                type="button"
-                onClick={() => setWithHibahShield(false)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                  !withHibahShield
-                    ? 'btn-editorial-cta'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <Lock className="w-3.5 h-3.5" />
-                {lang === 'bm' ? 'Keadaan Semasa' : 'Current Setup'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setWithHibahShield(true)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                  withHibahShield
-                    ? 'btn-editorial-cta'
-                    : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
+            <input
+              type="range"
+              min={3}
+              max={20}
+              step={1}
+              value={state.yearsToProtect}
+              onChange={(e) =>
+                onChange({ ...state, yearsToProtect: Number(e.target.value) })
+              }
+              className={`w-full ${sliderClass}`}
+            />
+            <div className="flex justify-between text-[10px] text-slate-500">
+              <span>3 {lang === 'bm' ? 'thn' : 'yrs'}</span>
+              <span>20 {lang === 'bm' ? 'thn' : 'yrs'}</span>
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs mb-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
                 {lang === 'bm'
-                  ? `Dengan ${term.estateAction}`
-                  : `With ${term.estateAction}`}
-              </button>
-            </div>
-          </div>
-
-          {/* Top Editorial KPI Row (Hairline-separated, Zero Boxes) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-5 border-b border-slate-200/80">
-            <div className="space-y-1">
-              <div className="editorial-kicker">
-                {lang === 'bm' ? 'JURANG PERLINDUNGAN' : 'PROTECTION GAP'}
-              </div>
-              <div
-                className={`font-editorial text-4xl sm:text-5xl leading-none ${
-                  effectiveGap === 0 ? 'text-emerald-400' : 'text-amber-400'
-                }`}
-              >
-                {formatRM(effectiveGap)}
-              </div>
-              <div className="text-xs text-slate-500">
-                {effectiveGap === 0
-                  ? lang === 'bm'
-                    ? '100% dilindungi!'
-                    : '100% protected!'
-                  : lang === 'bm'
-                  ? `Cadangan ${term.estateAction}`
-                  : `Suggested ${term.estateAction}`}
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <div className="editorial-kicker">
-                {lang === 'bm' ? 'TEMPOH BERTAHAN' : 'FAMILY RUNWAY'}
-              </div>
-              <div className="font-editorial text-4xl sm:text-5xl text-slate-900 leading-none">
-                {runwayYears}{' '}
-                <span className="font-sans text-xs font-semibold text-slate-500">
-                  {lang === 'bm' ? 'thn' : 'yrs'}
-                </span>
-              </div>
-              <div className="text-xs text-slate-500">
-                ({runwayMonths} {lang === 'bm' ? 'bulan bil' : 'months of bills'})
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <div className="editorial-kicker">
-                {lang === 'bm' ? 'SASARAN KELUARGA' : 'TOTAL NEED'}
-              </div>
-              <div className="font-editorial text-4xl sm:text-5xl text-slate-900 leading-none">
-                {formatRM(totalNeed)}
-              </div>
-              <div className="text-xs text-slate-500">
-                {formatRM(state.monthlyExpenses)} × {state.yearsToProtect}{' '}
-                {lang === 'bm' ? 'thn' : 'yrs'}
-              </div>
-            </div>
-          </div>
-
-          {/* Runway Progress Visualizer + What The Gap Leaves Exposed */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  {lang === 'bm'
-                    ? `Garis Masa ${state.yearsToProtect} Tahun Aliran Tunai Keluarga`
-                    : `${state.yearsToProtect}-Year Family Cashflow Runway`}
-                </div>
-                <div className="text-sm font-bold text-slate-900 mt-0.5">
-                  {effectiveGap === 0
-                    ? lang === 'bm'
-                      ? '100% dilindungi — keluarga anda mempunyai kusyen penuh!'
-                      : '100% covered — your loved ones have a full cushion!'
-                    : lang === 'bm'
-                    ? `${coveredPct}% dilindungi (${runwayYears} thn) • ${uncoveredYears} thn lagi masih terdedah`
-                    : `${coveredPct}% covered (${runwayYears} yrs) • ${uncoveredYears} yrs left uncovered`}
-                </div>
-              </div>
-              <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700">
-                {coveredPct}% {lang === 'bm' ? 'Terlindung' : 'Covered'}
+                  ? 'Perlindungan + Simpanan Sedia Ada'
+                  : 'Existing Cover + Cash Savings'}
+              </span>
+              <span className="font-semibold text-primary-token">
+                {formatRM(totalResources)}
               </span>
             </div>
-
-            {/* Horizontal Runway Bar */}
-            <div className="space-y-1.5">
-              <div className="h-5 w-full rounded-full bg-amber-100 border border-amber-200 overflow-hidden flex">
-                <div
-                  className="h-full bg-emerald-500 transition-all duration-300 flex items-center justify-center text-[10px] font-extrabold text-white"
-                  style={{ width: `${coveredPct}%` }}
-                >
-                  {coveredPct >= 18 ? `${coveredPct}%` : ''}
-                </div>
-              </div>
-              <div className="flex justify-between text-[11px] font-semibold text-slate-500">
-                <span>
-                  {lang === 'bm' ? 'Tahun 0' : 'Year 0'} •{' '}
-                  <span className="text-emerald-700">
-                    {formatRM(effectiveResources)} {lang === 'bm' ? 'tersedia' : 'ready'}
-                  </span>
-                </span>
-                <span>
-                  {lang === 'bm' ? `Tahun ${state.yearsToProtect}` : `Year ${state.yearsToProtect}`} •{' '}
-                  <span className={effectiveGap > 0 ? 'text-amber-700' : 'text-emerald-700'}>
-                    {effectiveGap > 0
-                      ? `${formatRM(effectiveGap)} ${lang === 'bm' ? 'jurang' : 'gap'}`
-                      : lang === 'bm'
-                      ? '100% Terlindung'
-                      : '100% Covered'}
-                  </span>
-                </span>
-              </div>
-            </div>
-
-            {/* Household Bill Buckets: Flip between Exposed vs Covered! */}
-            <div className="pt-2 border-t border-slate-200/80 space-y-2.5">
-              <div className="text-xs font-bold text-slate-700">
-                {effectiveGap === 0
-                  ? lang === 'bm'
-                    ? `Dengan ${term.estateAction}, semua komitmen bulanan (${formatRM(state.monthlyExpenses)}/bln) kekal terjamin untuk ${state.yearsToProtect} tahun penuh:`
-                    : `With ${term.estateAction}, every monthly bill (${formatRM(state.monthlyExpenses)}/mo) stays 100% covered for all ${state.yearsToProtect} years:`
-                  : lang === 'bm'
-                  ? `Apa yang terdedah sepanjang ${uncoveredYears} tahun jurang ini (${formatRM(state.monthlyExpenses)}/bln):`
-                  : `What your loved ones still need to cover during those ${uncoveredYears} uncovered years (${formatRM(state.monthlyExpenses)}/mo):`}
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                {[
-                  {
-                    Icon: Home,
-                    title: lang === 'bm' ? 'Rumah & Utiliti' : 'Home & Utilities',
-                    amt: billHome,
-                    sub: lang === 'bm' ? 'Ansuran, sewa, bil' : 'Mortgage, rent, bills',
-                  },
-                  {
-                    Icon: ShoppingBag,
-                    title: lang === 'bm' ? 'Makan & Harian' : 'Groceries & Living',
-                    amt: billLiving,
-                    sub: lang === 'bm' ? 'Dapur, petrol, harian' : 'Food, transport, daily',
-                  },
-                  {
-                    Icon: GraduationCap,
-                    title: lang === 'bm' ? 'Keluarga & Pinjaman' : 'Family & Loans',
-                    amt: billFamily,
-                    sub: lang === 'bm' ? 'Ibu bapa, anak, kereta' : 'Parents, kids, car',
-                  },
-                ].map(({ Icon, title, amt, sub }) => (
-                  <div
-                    key={title}
-                    className={`rounded-xl border p-3 flex items-start gap-2.5 transition ${
-                      effectiveGap === 0
-                        ? 'bg-emerald-50/70 border-emerald-200'
-                        : 'bg-white border-slate-200'
-                    }`}
-                  >
-                    <Icon
-                      className={`w-4 h-4 shrink-0 mt-0.5 ${
-                        effectiveGap === 0 ? 'text-emerald-600' : 'text-amber-600'
-                      }`}
-                    />
-                    <div>
-                      <div className="font-bold text-slate-900">{title}</div>
-                      <div
-                        className={`font-extrabold mt-0.5 ${
-                          effectiveGap === 0 ? 'text-emerald-700' : 'text-amber-700'
-                        }`}
-                      >
-                        ~{formatRM(amt)}/{lang === 'bm' ? 'bln' : 'mo'}
-                      </div>
-                      <div className="text-[11px] text-slate-500">
-                        {effectiveGap === 0
-                          ? lang === 'bm'
-                            ? '✓ Terlindung penuh'
-                            : '✓ Fully covered'
-                          : sub}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            <input
+              type="range"
+              min={0}
+              max={1000000}
+              step={25000}
+              value={state.existingCoverage}
+              onChange={(e) =>
+                onChange({ ...state, existingCoverage: Number(e.target.value) })
+              }
+              className={`w-full ${sliderClass}`}
+            />
+            <div className="flex justify-between text-[10px] text-slate-500">
+              <span>RM 0</span>
+              <span>RM 1M</span>
             </div>
           </div>
-
-          {/* Hibah vs Frozen Estate / Nomination vs Probate Visual */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900">
-                {term.estateTitle}
-              </h3>
-              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full badge-accent">
-                {term.badge}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="rounded-lg bg-white border border-rose-200/80 p-3 space-y-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-rose-700">
-                  <Lock className="w-3.5 h-3.5" />
-                  {lang === 'bm'
-                    ? isTakaful
-                      ? 'Akaun Bank & Harta Tanpa Hibah'
-                      : 'Harta & Akaun Tanpa Penamaan'
-                    : isTakaful
-                    ? 'Bank Accounts & Assets Without Hibah'
-                    : 'Assets & Bank Accounts Without Nomination'}
-                </div>
-                <p className="text-slate-600 leading-relaxed">
-                  {lang === 'bm'
-                    ? isTakaful
-                      ? 'Dibekukan serta-merta apabila berlaku kematian. Proses tuntutan pusaka & Faraid boleh mengambil masa 6–24+ bulan sementara bil keluarga tetap berjalan.'
-                      : 'Dibekukan serta-merta. Proses surat kuasa & probet boleh memakan masa 6–24+ bulan sedangkan komitmen keluarga berjalan setiap bulan.'
-                    : isTakaful
-                    ? 'Frozen immediately upon passing. Estate administration & Faraid distribution can take 6–24+ months while monthly bills continue.'
-                    : 'Frozen immediately upon passing. Probate & Letters of Administration can take 6–24+ months while family bills continue.'}
-                </p>
-                <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600">
-                  <Clock className="w-3 h-3" />
-                  {lang === 'bm' ? '6–24+ bulan dibekukan' : '6–24+ months frozen'}
-                </div>
-              </div>
-
-              <div className="rounded-lg bg-white border border-emerald-200/80 p-3 space-y-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-emerald-700">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  {lang === 'bm'
-                    ? isTakaful
-                      ? 'Pampasan Hibah Takaful (Terus ke Waris)'
-                      : 'Penamaan / Amanah Polisi Hayat'
-                    : isTakaful
-                    ? 'Hibah Takaful Payout (Direct to Loved Ones)'
-                    : 'Nominated / Trust Life Payout'}
-                </div>
-                <p className="text-slate-600 leading-relaxed">
-                  {lang === 'bm'
-                    ? isTakaful
-                      ? 'Tidak dibekukan & tidak melalui Faraid. Dibayar terus kepada penama Hibah (pasangan/anak) sebagai tunai segera untuk sara hidup.'
-                      : 'Dibayar terus kepada penama/amanah tanpa menunggu proses probet yang panjang — memberi tunai segera kepada keluarga.'
-                    : isTakaful
-                    ? 'Bypasses frozen estate & Faraid delays. Paid directly to your named Hibah beneficiary (spouse/children) as immediate cashflow.'
-                    : 'Paid directly to nominated beneficiaries / trust without lengthy probate delays — giving immediate liquidity to your family.'}
-                </p>
-                <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  {lang === 'bm'
-                    ? 'Tunai segera (biasanya 14–30 hari bekerja)'
-                    : 'Fast cash liquidity (typically 14–30 working days)'}
-                </div>
-              </div>
-            </div>
-
-            {protectionGap > 0 && (
-              <div className="rounded-lg bg-emerald-50 border border-emerald-200/80 px-3.5 py-2.5 text-xs text-emerald-900 flex items-start gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span>
-                  {lang === 'bm'
-                    ? `Cara ${term.estateAction} menutup jurang ini: Dana ${formatRM(protectionGap)} dibayar terus kepada keluarga anda supaya rumah, makan & komitmen berjalan lancar untuk ${state.yearsToProtect} tahun penuh.`
-                    : `How ${term.estateAction} closes this gap: A ${formatRM(protectionGap)} payout goes directly to your loved ones so home, groceries & bills stay smoothly covered for all ${state.yearsToProtect} years.`}
-                </span>
-              </div>
-            )}
-          </div>
-
-          <ActionBar
-            lang={lang}
-            summaryText={summaryText}
-            captureRef={captureRef}
-            pngFilename={`AdvisorKit-${planMode}-IncomeGap.png`}
-            isClientView={isClientView}
-            advisorWhatsapp={advisorWhatsapp}
-            onCopyClientLink={onCopyClientLink}
-          />
         </div>
       </div>
+
+      {!isClientView && (
+        <ActionBar
+          lang={lang}
+          summaryText={summaryText}
+          captureRef={captureRef}
+          pngFilename={`ProtectionGuide-${planMode}-IncomeGap.png`}
+          isClientView={isClientView}
+          advisorWhatsapp={advisorWhatsapp}
+          onCopyClientLink={onCopyClientLink}
+        />
+      )}
     </div>
   );
 };

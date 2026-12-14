@@ -58,7 +58,7 @@ const INFLATION_PRESETS = [
   },
 ];
 
-const LOOKAHEAD_PRESETS = [5, 10, 15, 20];
+const LOOKAHEAD_PRESETS = [0, 5, 10, 15, 20];
 const PERSONAL_SHIELD_LIMIT = 1_000_000;
 
 export const MedicalInflationCalc: React.FC<Props> = ({
@@ -84,7 +84,8 @@ export const MedicalInflationCalc: React.FC<Props> = ({
     ? PERSONAL_SHIELD_LIMIT
     : state.companyLimit;
 
-  const chartData = Array.from({ length: state.yearsHorizon + 1 }, (_, i) => {
+  const chartPointsCount = state.yearsHorizon === 0 ? 1 : state.yearsHorizon;
+  const chartData = Array.from({ length: chartPointsCount + 1 }, (_, i) => {
     const hospitalCost = Math.round(
       state.currentProcedureCost * Math.pow(1 + rate, i)
     );
@@ -98,7 +99,10 @@ export const MedicalInflationCalc: React.FC<Props> = ({
     };
   });
 
-  const futureCost = chartData[chartData.length - 1].hospitalCost;
+  const futureCost =
+    state.yearsHorizon === 0
+      ? state.currentProcedureCost
+      : chartData[chartData.length - 1].hospitalCost;
   const companyGap = Math.max(0, futureCost - state.companyLimit);
   const activePersonalSpent = Math.max(0, futureCost - activeCoverageLimit);
   const targetYear = new Date().getFullYear() + state.yearsHorizon;
@@ -272,7 +276,8 @@ export const MedicalInflationCalc: React.FC<Props> = ({
                 contentStyle={{
                   borderRadius: '12px',
                   border: '1px solid rgba(148,179,214,0.22)',
-                  backgroundColor: '#050c1d',
+                  backgroundColor: 'rgba(5, 12, 29, 0.52)',
+                  backdropFilter: 'blur(10px)',
                   color: '#f8fafc',
                 }}
                 labelStyle={{ color: '#94a3b8', fontWeight: 600 }}
@@ -304,14 +309,14 @@ export const MedicalInflationCalc: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Minimal Borderless Scenario Controls Below Chart */}
+      {/* Minimal Borderless Scenario Controls Below Chart — Clear Clickable Affordance */}
       <div className="pt-6 border-t border-slate-200/80 grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Scenario Picker */}
-        <div className="space-y-2.5">
-          <div className="editorial-kicker">
-            {lang === 'bm' ? 'PILIH RAWATAN HOSPITAL' : 'HOSPITAL SCENARIO'}
+        <div className="space-y-3">
+          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
+            {lang === 'bm' ? 'Pilih Rawatan Hospital' : 'Select Hospital Scenario'}
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
+          <div className="flex flex-wrap gap-2">
             {PROCEDURE_PRESETS.map((p) => {
               const active = state.currentProcedureCost === p.cost;
               return (
@@ -321,10 +326,8 @@ export const MedicalInflationCalc: React.FC<Props> = ({
                   onClick={() =>
                     onChange({ ...state, currentProcedureCost: p.cost })
                   }
-                  className={`text-xs pb-1 transition border-b ${
-                    active
-                      ? 'text-slate-900 font-semibold border-primary-token'
-                      : 'text-slate-500 border-transparent hover:text-slate-900'
+                  className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                    active ? 'editorial-chip editorial-chip-active' : 'editorial-chip'
                   }`}
                 >
                   {lang === 'bm' ? p.labelBm : p.labelEn} · {formatShortRM(p.cost)}
@@ -336,21 +339,23 @@ export const MedicalInflationCalc: React.FC<Props> = ({
 
         {/* Inflation & Lookahead Controls */}
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="editorial-kicker">
-                {lang === 'bm' ? 'INFLASI PERUBATAN MY' : 'MY MEDICAL TREND'}
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
+                {lang === 'bm'
+                  ? 'Kadar Inflasi Perubatan Setahun'
+                  : 'Medical Inflation Rate per Year'}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {INFLATION_PRESETS.map((p) => (
                   <button
                     key={p.rate}
                     type="button"
                     onClick={() => onChange({ ...state, inflationRate: p.rate })}
-                    className={`text-xs pb-0.5 transition border-b ${
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
                       effectiveRate === p.rate
-                        ? 'text-slate-900 font-semibold border-primary-token'
-                        : 'text-slate-500 border-transparent hover:text-slate-900'
+                        ? 'editorial-chip editorial-chip-active'
+                        : 'editorial-chip'
                     }`}
                   >
                     {p.rate}%
@@ -359,23 +364,23 @@ export const MedicalInflationCalc: React.FC<Props> = ({
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <div className="editorial-kicker">
-                {lang === 'bm' ? 'LIHAT KE HADAPAN' : 'LOOK AHEAD'}
+            <div className="space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
+                {lang === 'bm' ? 'Lihat ke Hadapan' : 'Look Ahead'}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {LOOKAHEAD_PRESETS.map((yr) => (
                   <button
                     key={yr}
                     type="button"
                     onClick={() => onChange({ ...state, yearsHorizon: yr })}
-                    className={`text-xs pb-0.5 transition border-b ${
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                       state.yearsHorizon === yr
-                        ? 'text-slate-900 font-semibold border-primary-token'
-                        : 'text-slate-500 border-transparent hover:text-slate-900'
+                        ? 'editorial-chip editorial-chip-active'
+                        : 'editorial-chip'
                     }`}
                   >
-                    +{yr}y
+                    {yr === 0 ? (lang === 'bm' ? 'Kini' : 'Now') : `+${yr}y`}
                   </button>
                 ))}
               </div>
@@ -383,11 +388,11 @@ export const MedicalInflationCalc: React.FC<Props> = ({
           </div>
 
           <div>
-            <div className="flex justify-between text-xs mb-1.5">
-              <span className="editorial-kicker">
-                {lang === 'bm' ? 'HAD KAD SYARIKAT' : 'COMPANY CARD LIMIT'}
+            <div className="flex justify-between items-center text-xs mb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
+                {lang === 'bm' ? 'Had Kad Syarikat' : 'Company Card Limit'}
               </span>
-              <span className="font-semibold text-slate-900">
+              <span className="font-semibold text-primary-token">
                 {formatRM(state.companyLimit)}
               </span>
             </div>
@@ -402,6 +407,10 @@ export const MedicalInflationCalc: React.FC<Props> = ({
               }
               className={`w-full ${sliderClass}`}
             />
+            <div className="flex justify-between text-[10px] text-slate-500 mt-0.5">
+              <span>RM 20k</span>
+              <span>RM 300k</span>
+            </div>
           </div>
         </div>
       </div>

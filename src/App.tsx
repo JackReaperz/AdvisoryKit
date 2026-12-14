@@ -380,8 +380,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Navigation Bar — Seamless Minimal Editorial Header */}
-      <header className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      {/* Top Navigation Bar — Seamless Transparent Editorial Header */}
+      <header className="no-print sticky top-0 z-30 backdrop-blur-md border-b border-slate-200/40">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
           {/* Brand */}
           <div className="flex items-center gap-3">

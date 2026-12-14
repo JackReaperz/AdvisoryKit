@@ -303,8 +303,21 @@
   background: transparent !important;
   border-bottom: 1px solid var(--border-card) !important;
 }
-.coin-orb-glow {
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.32);
+/* Clickable Minimal Editorial Option Chip (clear affordance, zero AI clutter) */
+.editorial-chip {
+  border: 1px solid var(--border-card);
+  color: var(--text-muted);
+  transition: all 0.18s ease;
+}
+.editorial-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-main);
+  background-color: rgba(255, 255, 255, 0.04);
+}
+.editorial-chip-active {
+  border-color: var(--primary) !important;
+  color: var(--text-main) !important;
+  background-color: var(--primary-container) !important;
 }
 
 /* Standardized Token Utility Classes */
@@ -505,35 +518,62 @@
   border-color: var(--border-strong) !important;
 }
 
-/* Custom Range Slider using Primary + Accent Ring */
+/* Visible Minimalist Range Slider Track & Refined Thumb */
 input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
   cursor: pointer;
+  height: 20px;
 }
 
 input[type='range']::-webkit-slider-runnable-track {
-  height: 8px;
+  height: 4px;
   border-radius: 9999px;
-  background: var(--border-card);
+  background: rgba(100, 116, 139, 0.35);
+}
+.dark input[type='range']::-webkit-slider-runnable-track {
+  background: rgba(148, 179, 214, 0.35);
+}
+
+input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(100, 116, 139, 0.35);
+}
+.dark input[type='range']::-moz-range-track {
+  background: rgba(148, 179, 214, 0.35);
 }
 
 input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   margin-top: -6px;
-  height: 20px;
-  width: 20px;
+  height: 16px;
+  width: 16px;
   border-radius: 9999px;
-  background: var(--primary);
-  border: 3px solid var(--accent);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s ease;
+  background: #f8fafc;
+  border: 2.5px solid var(--primary);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18), 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type='range']::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: #f8fafc;
+  border: 2.5px solid var(--primary);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18), 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 input[type='range']::-webkit-slider-thumb:hover {
-  transform: scale(1.14);
+  transform: scale(1.16);
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.24), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.coin-orb-glow {
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
 }
 
 @media print {
