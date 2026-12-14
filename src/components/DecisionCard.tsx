@@ -87,17 +87,17 @@ export const DecisionCard: React.FC<Props> = ({
   const clientChoiceMsg = (choice: 'A' | 'B' | 'tweak') => {
     if (choice === 'A') {
       return lang === 'bm'
-        ? `Hai ${advisorName}, saya dah tengok ringkasan 2 pilihan tu. Saya lebih selesa dengan Pilihan A (${state.optionA.label} - ${formatRM(state.optionA.monthlyRM)}/bln). Jom teruskan!`
-        : `Hi ${advisorName}, I reviewed the 2-option summary and I prefer Option A (${state.optionA.label} - ${formatRM(state.optionA.monthlyRM)}/mo). Let's proceed!`;
+        ? `Hai ${advisorName}, saya dah tengok ringkasan 2 pilihan tu. Saya lebih selesa dengan Pilihan A (${state.optionA.label} - anggaran ${formatRM(state.optionA.monthlyRM)}/bln). Boleh sediakan sebut harga rasmi MPOS untuk saya?`
+        : `Hi ${advisorName}, I reviewed the 2-option summary and I prefer Option A (${state.optionA.label} - est. ${formatRM(state.optionA.monthlyRM)}/mo). Could you generate the official MPOS quotation for me?`;
     }
     if (choice === 'B') {
       return lang === 'bm'
-        ? `Hai ${advisorName}, saya dah tengok ringkasan 2 pilihan tu. Saya pilih Pilihan B (${state.optionB.label} - ${formatRM(state.optionB.monthlyRM)}/bln). Jom teruskan!`
-        : `Hi ${advisorName}, I reviewed the 2-option summary and I prefer Option B (${state.optionB.label} - ${formatRM(state.optionB.monthlyRM)}/mo). Let's proceed!`;
+        ? `Hai ${advisorName}, saya dah tengok ringkasan 2 pilihan tu. Saya lebih minat Pilihan B (${state.optionB.label} - anggaran ${formatRM(state.optionB.monthlyRM)}/bln). Boleh sediakan sebut harga rasmi MPOS untuk saya?`
+        : `Hi ${advisorName}, I reviewed the 2-option summary and I prefer Option B (${state.optionB.label} - est. ${formatRM(state.optionB.monthlyRM)}/mo). Could you generate the official MPOS quotation for me?`;
     }
     return lang === 'bm'
-      ? `Hai ${advisorName}, terima kasih sebab ringkaskan pilihan ni! Boleh kita laras sikit bajet bulanannya?`
-      : `Hi ${advisorName}, thanks for keeping this simple! Could we adjust the monthly budget slightly?`;
+      ? `Hai ${advisorName}, terima kasih sebab ringkaskan pilihan ni! Boleh kita laras sikit anggaran bajet bulanannya?`
+      : `Hi ${advisorName}, thanks for keeping this simple! Could we adjust the estimated monthly budget slightly?`;
   };
 
   const handleCopyLink = () => {
@@ -437,6 +437,9 @@ export const DecisionCard: React.FC<Props> = ({
                         {opt.label}
                       </h3>
                       <div className="mt-2 flex items-baseline gap-1.5">
+                        <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                          {lang === 'bm' ? 'Anggaran' : 'Est.'}
+                        </span>
                         <span className="text-3xl font-extrabold text-primary-token">
                           {formatRM(opt.monthlyRM)}
                         </span>
@@ -493,6 +496,13 @@ export const DecisionCard: React.FC<Props> = ({
               <span className="font-medium">{state.deadlineNote}</span>
             </div>
           )}
+
+          {/* Non-Guaranteed Estimate / Official MPOS Disclaimer (Included in PNG & Client View) */}
+          <p className="text-[11px] text-slate-500 leading-relaxed bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+            {lang === 'bm'
+              ? 'Nota: Angka di atas ialah anggaran ilustrasi sahaja dan bukan kadar terjamin. Sumbangan/premium, manfaat & kelayakan muktamad bergantung kepada umur, jantina, kelas pekerjaan, status merokok, pengunderaitan kesihatan, dan sebut harga rasmi MPOS Great Eastern.'
+              : 'Note: Figures above are illustrative estimates only and not guaranteed rates. Final contribution/premium, benefits, and eligibility depend on age, gender, occupation class, smoker status, health underwriting, and the official Great Eastern MPOS quotation.'}
+          </p>
 
           {/* Client View "Adjust Budget" Escape Hatch (prevents ghosting!) */}
           {isClientView && (

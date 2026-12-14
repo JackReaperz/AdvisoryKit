@@ -526,8 +526,9 @@ export default function App() {
           </div>
         </div>
 
-        {/* Main Section Switcher (Active tab uses Primary + subtle Accent indicator) */}
-        <div className="max-w-6xl mx-auto px-4 pb-2.5 flex flex-wrap items-center gap-2">
+        {/* Main Section Switcher (Hidden on shared client links so clients only see the exact tool sent to them) */}
+        {!isSharedClientLink && (
+          <div className="max-w-6xl mx-auto px-4 pb-2.5 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSection('checkup')}
@@ -600,11 +601,24 @@ export default function App() {
               {t.navScripts}
             </button>
           )}
-        </div>
+          </div>
+        )}
       </header>
 
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-5">
+        {isSharedClientLink &&
+          sharedPayload?.section === 'checkup' &&
+          section === 'calculators' && (
+            <button
+              type="button"
+              onClick={() => setSection('checkup')}
+              className="no-print inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+            >
+              ← {lang === 'bm' ? 'Kembali ke Semakan 60-Saat' : 'Back to 60s Checkup'}
+            </button>
+          )}
+
         {section === 'checkup' && (
           <ProtectionCheckup
             lang={lang}
