@@ -275,8 +275,10 @@
   background-color: var(--bg-header) !important;
 }
 .bg-slate-100,
+.bg-slate-50\/80,
 .bg-slate-50\/70,
-.bg-slate-50\/60 {
+.bg-slate-50\/60,
+.bg-slate-50\/40 {
   background-color: var(--bg-subtle) !important;
 }
 .bg-slate-900 {
@@ -298,11 +300,32 @@
   color: var(--text-secondary) !important;
 }
 .text-slate-600,
-.text-slate-500 {
+.text-slate-500,
+.text-slate-400 {
   color: var(--text-muted) !important;
 }
+/* Ensure buttons with primary/accent backgrounds always use legible on-color text */
+.btn-primary *,
+.btn-primary {
+  color: var(--on-primary) !important;
+}
+.btn-accent *,
+.btn-accent {
+  color: var(--on-accent) !important;
+}
+/* Ensure dark hero surfaces always keep crisp white text */
+.surface-hero,
+.surface-hero h1,
+.surface-hero h2,
+.surface-hero h3,
+.surface-hero p,
+.surface-hero span,
+.surface-hero button {
+  color: #ffffff;
+}
 .hover\:bg-slate-50:hover,
-.hover\:bg-slate-100:hover {
+.hover\:bg-slate-100:hover,
+.hover\:bg-white:hover {
   background-color: var(--bg-subtle) !important;
 }
 
@@ -310,15 +333,16 @@
 .dark .bg-rose-50\/80,
 .dark .bg-rose-50\/40,
 .dark .bg-rose-50 {
-  background-color: rgba(159, 18, 57, 0.22) !important;
+  background-color: rgba(159, 18, 57, 0.24) !important;
 }
 .dark .border-rose-200\/70,
 .dark .border-rose-200\/80,
 .dark .border-rose-200 {
-  border-color: rgba(244, 63, 94, 0.35) !important;
+  border-color: rgba(244, 63, 94, 0.4) !important;
 }
-.dark .text-rose-700,
-.dark .text-rose-800 {
+.dark .text-rose-900,
+.dark .text-rose-800,
+.dark .text-rose-700 {
   color: #fda4af !important;
 }
 .dark .text-rose-600,
@@ -326,32 +350,70 @@
   color: #fb7185 !important;
 }
 .dark .bg-emerald-50\/80,
+.dark .bg-emerald-50\/70,
+.dark .bg-emerald-50\/60,
 .dark .bg-emerald-50\/40,
 .dark .bg-emerald-50 {
-  background-color: rgba(6, 95, 70, 0.26) !important;
+  background-color: rgba(6, 95, 70, 0.28) !important;
 }
+.dark .border-emerald-300,
 .dark .border-emerald-200\/70,
 .dark .border-emerald-200\/80,
 .dark .border-emerald-200 {
-  border-color: rgba(16, 185, 129, 0.35) !important;
+  border-color: rgba(16, 185, 129, 0.42) !important;
 }
+.dark .text-emerald-900,
 .dark .text-emerald-800,
+.dark .text-emerald-800\/85,
 .dark .text-emerald-700 {
   color: #6ee7b7 !important;
 }
+.dark .bg-amber-100,
 .dark .bg-amber-50\/80,
-.dark .bg-amber-50\/70 {
-  background-color: rgba(180, 83, 9, 0.24) !important;
+.dark .bg-amber-50\/70,
+.dark .bg-amber-50\/40,
+.dark .bg-amber-50 {
+  background-color: rgba(180, 83, 9, 0.26) !important;
 }
 .dark .border-amber-200\/70,
 .dark .border-amber-200\/80,
 .dark .border-amber-200 {
-  border-color: rgba(245, 158, 11, 0.35) !important;
+  border-color: rgba(245, 158, 11, 0.42) !important;
 }
 .dark .text-amber-900,
 .dark .text-amber-800,
-.dark .text-amber-700 {
+.dark .text-amber-800\/90,
+.dark .text-amber-700,
+.dark .text-amber-600 {
   color: #fcd34d !important;
+}
+.dark .bg-sky-50 {
+  background-color: rgba(3, 105, 161, 0.26) !important;
+}
+.dark .border-sky-200 {
+  border-color: rgba(56, 189, 248, 0.4) !important;
+}
+.dark .text-sky-700 {
+  color: #7dd3fc !important;
+}
+.dark .bg-teal-50 {
+  background-color: rgba(15, 118, 110, 0.28) !important;
+}
+.dark .border-teal-200 {
+  border-color: rgba(45, 212, 191, 0.4) !important;
+}
+.dark .text-teal-700 {
+  color: #5eead4 !important;
+}
+.dark .bg-slate-200 {
+  background-color: var(--border-card) !important;
+}
+.dark input[type='text'],
+.dark input[type='number'],
+.dark input[type='password'] {
+  background-color: var(--bg-subtle) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-strong) !important;
 }
 
 /* Custom Range Slider using Primary + Accent Ring */

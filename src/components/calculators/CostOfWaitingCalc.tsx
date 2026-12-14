@@ -1,12 +1,13 @@
 import React, { useRef } from 'react';
 import {
-  Activity,
-  AlertCircle,
   ArrowRight,
   Baby,
-  CalendarClock,
+  Coins,
   HeartPulse,
+  Lock,
   PiggyBank,
+  ShieldCheck,
+  Stethoscope,
 } from 'lucide-react';
 import { Language, PlanMode, WaitingCalcState } from '../../types';
 import { getTerm } from '../../data/translations';
@@ -139,31 +140,39 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
 
   const percentIncrease = Math.round(((costDelayed - costNow) / costNow) * 100);
   const extraMonthly = Math.max(0, costDelayed - costNow);
-  const extraOver20Years = extraMonthly * 12 * 20;
+  const total20Now = costNow * 12 * 20;
+  const total20Delayed = costDelayed * 12 * 20;
+  const total20Long = costPlusLong * 12 * 20;
+  const extraOver20Years = Math.max(0, total20Delayed - total20Now);
   const coveragePer100Now = Math.round((100 / costNow) * state.targetCoverage);
   const coveragePer100Delayed = Math.round(
     (100 / costDelayed) * state.targetCoverage
   );
-  const coveragePer100Long = Math.round(
-    (100 / costPlusLong) * state.targetCoverage
-  );
 
-  const milestones = [
+  // Visual coin stack heights (3 to 10 stacked coins proportional to 20-yr spend)
+  const max20 = Math.max(total20Long, 1);
+  const coinsNow = Math.max(3, Math.round((total20Now / max20) * 10));
+  const coinsDelayed = Math.max(
+    coinsNow + 1,
+    Math.min(10, Math.round((total20Delayed / max20) * 10))
+  );
+  const coinsLong = 10;
+
+  const coinStacks = [
     {
       badge: lang === 'bm' ? 'Mula Hari Ini' : 'Start Today',
       ageLabel:
         state.currentAge === 0
           ? lang === 'bm'
-            ? 'Umur 0 (Bayi)'
-            : 'Age 0 (Baby)'
+            ? 'Umur 0'
+            : 'Age 0'
           : `${lang === 'bm' ? 'Umur' : 'Age'} ${state.currentAge}`,
       monthly: costNow,
-      daily: (costNow / 30).toFixed(2),
-      power100: coveragePer100Now,
-      powerPct: 100,
+      total20: total20Now,
+      coins: coinsNow,
       cardStyle: 'border-emerald-300 bg-emerald-50/60',
       badgeStyle: 'bg-emerald-600 text-white',
-      barStyle: 'bg-emerald-500',
+      coinColor: 'bg-emerald-500 border-emerald-300',
     },
     {
       badge:
@@ -172,15 +181,11 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
           : `Wait ${state.delayYears} Yrs`,
       ageLabel: `${lang === 'bm' ? 'Umur' : 'Age'} ${delayedAge}`,
       monthly: costDelayed,
-      daily: (costDelayed / 30).toFixed(2),
-      power100: coveragePer100Delayed,
-      powerPct: Math.max(
-        18,
-        Math.round((coveragePer100Delayed / coveragePer100Now) * 100)
-      ),
+      total20: total20Delayed,
+      coins: coinsDelayed,
       cardStyle: 'border-amber-200 bg-amber-50/40',
       badgeStyle: 'bg-amber-500 text-white',
-      barStyle: 'bg-amber-500',
+      coinColor: 'bg-amber-500 border-amber-300',
     },
     {
       badge:
@@ -189,15 +194,11 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
           : `Wait ${plusLongDelay} Yrs`,
       ageLabel: `${lang === 'bm' ? 'Umur' : 'Age'} ${longDelayedAge}`,
       monthly: costPlusLong,
-      daily: (costPlusLong / 30).toFixed(2),
-      power100: coveragePer100Long,
-      powerPct: Math.max(
-        12,
-        Math.round((coveragePer100Long / coveragePer100Now) * 100)
-      ),
-      cardStyle: 'border-slate-200 bg-slate-50/70',
-      badgeStyle: 'bg-slate-600 text-white',
-      barStyle: 'bg-slate-500',
+      total20: total20Long,
+      coins: coinsLong,
+      cardStyle: 'border-rose-200 bg-rose-50/40',
+      badgeStyle: 'bg-rose-600 text-white',
+      coinColor: 'bg-rose-500 border-rose-300',
     },
   ];
 
@@ -448,12 +449,12 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
             </div>
           )}
 
-          <div className="rounded-xl bg-amber-50/70 border border-amber-200/80 p-3.5 text-xs text-amber-900 leading-relaxed flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
+          <div className="rounded-xl bg-amber-50/70 border border-amber-200/80 p-3 text-[11px] text-amber-900 leading-relaxed flex items-start gap-2">
+            <Coins className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
             <span>
               {lang === 'bm'
-                ? 'Angka di sebelah ialah indeks ilustrasi pendidikan untuk tujuan penerangan visual. Sebut harga rasmi dijana dalam sistem rasmi Great Eastern.'
-                : 'Figures shown are an educational illustrative index for visual explanation. Exact official quotations are generated via Great Eastern’s quotation system.'}
+                ? 'Anggaran ilustrasi sahaja. Kadar tepat dijana dalam MPOS Great Eastern.'
+                : 'Illustrative estimate only. Exact rates come from Great Eastern MPOS.'}
             </span>
           </div>
         </div>
@@ -510,72 +511,65 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Visual 3-Step Stepping Timeline (Replaces Confusing Bar Chart) */}
+          {/* Visual Coin / Piggy-Bank Stacks (20-Year Spend Comparison) */}
           <div className="space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              <Coins className="w-4 h-4 text-accent-token" />
               {lang === 'bm'
-                ? `Perbandingan Pelan Sama (${formatRM(state.targetCoverage)}) Mengikut Masa Mula`
-                : `Same ${formatRM(state.targetCoverage)} Protection — Comparing When You Start`}
+                ? `Timbunan Kos 20 Tahun untuk Pelan Sama (${formatRM(state.targetCoverage)})`
+                : `20-Year Coin Stacks for the Same ${formatRM(state.targetCoverage)} Protection`}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {milestones.map((m, idx) => (
+              {coinStacks.map((m, idx) => (
                 <div
                   key={idx}
                   className={`rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${m.cardStyle}`}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-1">
-                      <span
-                        className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${m.badgeStyle}`}
-                      >
-                        {m.badge}
-                      </span>
-                      <span className="text-xs font-bold text-slate-600">
-                        {m.ageLabel}
-                      </span>
-                    </div>
+                  <div className="flex items-center justify-between gap-1">
+                    <span
+                      className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${m.badgeStyle}`}
+                    >
+                      {m.badge}
+                    </span>
+                    <span className="text-xs font-bold text-slate-600">
+                      {m.ageLabel}
+                    </span>
+                  </div>
 
-                    <div className="mt-3">
-                      <div className="text-[11px] text-slate-500 font-semibold">
-                        {lang === 'bm' ? 'Anggaran Bulanan' : 'Est. Monthly'}
-                      </div>
-                      <div className="text-2xl font-extrabold text-slate-900 leading-tight">
-                        ~{formatRM(m.monthly)}
-                      </div>
-                      <div className="text-[11px] font-semibold text-slate-500">
-                        ≈ RM {m.daily} / {lang === 'bm' ? 'hari' : 'day'}
-                      </div>
+                  {/* Visual Stacked RM Coins */}
+                  <div className="h-32 flex flex-col justify-end items-center py-2">
+                    <div className="w-20 flex flex-col-reverse items-center gap-0.5">
+                      {Array.from({ length: m.coins }).map((_, cIdx) => (
+                        <div
+                          key={cIdx}
+                          className={`w-full h-2.5 rounded-full border shadow-sm ${m.coinColor}`}
+                        />
+                      ))}
                     </div>
                   </div>
 
-                  {/* Shrinking RM100 Purchasing Power Bar */}
-                  <div className="pt-2.5 border-t border-slate-200/80 space-y-1">
-                    <div className="flex justify-between text-[11px] font-semibold text-slate-600">
-                      <span>{lang === 'bm' ? 'Kuasa RM100/bln:' : 'RM100/mo buys:'}</span>
-                      <span className="font-extrabold text-slate-900">
-                        {formatShortRM(m.power100)}
-                      </span>
+                  <div className="text-center pt-2 border-t border-slate-200/80">
+                    <div className="text-lg font-extrabold text-slate-900">
+                      ~{formatShortRM(m.total20)}
                     </div>
-                    <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${m.barStyle}`}
-                        style={{ width: `${m.powerPct}%` }}
-                      />
+                    <div className="text-[11px] font-semibold text-slate-500">
+                      {lang === 'bm' ? 'Jumlah 20 thn' : '20-yr total'} • ~
+                      {formatRM(m.monthly)}/{lang === 'bm' ? 'bln' : 'mo'}
                     </div>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Clear 20-Year Savings Summary */}
+            {/* Clear Piggy-Bank 20-Year Savings Callout */}
             <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 flex items-start gap-3">
-              <PiggyBank className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+              <PiggyBank className="w-6 h-6 text-emerald-700 shrink-0 mt-0.5" />
               <div className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                 <span className="font-bold text-emerald-900">
                   {lang === 'bm'
-                    ? `Mula awal jimat anggaran ~${formatRM(extraMonthly)}/bln `
-                    : `Starting today saves roughly ~${formatRM(extraMonthly)}/mo `}
+                    ? `Jimat ~${formatRM(extraMonthly)}/bln `
+                    : `Save ~${formatRM(extraMonthly)}/mo `}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 inline mx-0.5 text-emerald-700" />
                 <span className="font-extrabold text-emerald-800">
@@ -583,53 +577,47 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
                   {lang === 'bm' ? 'dalam 20 tahun' : 'over 20 years'}
                 </span>{' '}
                 {lang === 'bm'
-                  ? `untuk jumlah perlindungan yang sama (${formatRM(state.targetCoverage)}), sambil mengunci kelayakan kesihatan anda hari ini.`
-                  : `for the exact same ${formatRM(state.targetCoverage)} protection—while locking in your healthy status today.`}
+                  ? 'dengan mula awal untuk perlindungan yang sama.'
+                  : 'by starting earlier for the exact same protection.'}
               </div>
             </div>
           </div>
 
-          {/* Health Insurability Risk Visual */}
+          {/* Icon-First Health Gate (Minimal Text) */}
           <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-            <div className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <HeartPulse className="w-4 h-4 text-rose-600" />
+            <div className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+              <HeartPulse className="w-4 h-4 text-accent-token" />
               {lang === 'bm'
-                ? 'Realiti Sebenar: Kita Mohon Dengan Kesihatan, Bukan Duit Sahaja'
-                : 'The Hidden Risk: You Qualify With Health, Not Just Money'}
+                ? 'Kesihatan Hari Ini = Pilihan Paling Luas'
+                : 'Today’s Health = Widest Options'}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-              <div className="rounded-lg bg-white border border-emerald-200 p-3">
-                <div className="font-bold text-emerald-700 flex items-center gap-1">
-                  <Activity className="w-3.5 h-3.5" />
-                  {lang === 'bm' ? '1. Sihat & Awal' : '1. Early & Healthy'}
+            <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
+              <div className="rounded-xl bg-white border border-emerald-200 p-3 space-y-1">
+                <ShieldCheck className="w-6 h-6 text-emerald-600 mx-auto" />
+                <div className="font-bold text-emerald-700">
+                  {lang === 'bm' ? 'Sihat' : 'Healthy'}
                 </div>
-                <p className="text-slate-600 mt-1">
-                  {lang === 'bm'
-                    ? 'Kelulusan penuh, kadar standard, tiada pengecualian penyakit.'
-                    : 'Standard approval, lowest rate, zero medical exclusions.'}
-                </p>
+                <div className="text-[11px] text-slate-500">
+                  {lang === 'bm' ? 'Kadar terendah' : 'Lowest rate'}
+                </div>
               </div>
-              <div className="rounded-lg bg-white border border-amber-200 p-3">
-                <div className="font-bold text-amber-700 flex items-center gap-1">
-                  <CalendarClock className="w-3.5 h-3.5" />
-                  {lang === 'bm' ? '2. Ada Rekod Klinik' : '2. Minor Health Record'}
+              <div className="rounded-xl bg-white border border-amber-200 p-3 space-y-1">
+                <Stethoscope className="w-6 h-6 text-amber-600 mx-auto" />
+                <div className="font-bold text-amber-700">
+                  {lang === 'bm' ? 'Rekod Klinik' : 'Minor Record'}
                 </div>
-                <p className="text-slate-600 mt-1">
-                  {lang === 'bm'
-                    ? 'Darah tinggi / kolesterol / BMI tinggi → risiko loading atau pengecualian.'
-                    : 'High BP / cholesterol / BMI → risk of extra loading or exclusions.'}
-                </p>
+                <div className="text-[11px] text-slate-500">
+                  {lang === 'bm' ? 'Semakan tambahan' : 'Extra checks'}
+                </div>
               </div>
-              <div className="rounded-lg bg-white border border-rose-200 p-3">
-                <div className="font-bold text-rose-700 flex items-center gap-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  {lang === 'bm' ? '3. Sudah Didiagnosis' : '3. After Diagnosis'}
+              <div className="rounded-xl bg-white border border-rose-200 p-3 space-y-1">
+                <Lock className="w-6 h-6 text-rose-600 mx-auto" />
+                <div className="font-bold text-rose-700">
+                  {lang === 'bm' ? 'Diagnosis' : 'Diagnosed'}
                 </div>
-                <p className="text-slate-600 mt-1">
-                  {lang === 'bm'
-                    ? 'Permohonan mungkin ditangguh atau ditolak walaupun bajet besar.'
-                    : 'Application may be postponed or declined regardless of budget.'}
-                </p>
+                <div className="text-[11px] text-slate-500">
+                  {lang === 'bm' ? 'Pilihan terhad' : 'Limited options'}
+                </div>
               </div>
             </div>
           </div>

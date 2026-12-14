@@ -711,6 +711,48 @@ export default function App() {
             checkupShareUrl={checkupShareUrl}
             onJumpToCalculator={handleShowVisualProof}
             onJumpToDecisionWithBudget={handleJumpToDecisionWithBudget}
+            renderRecommendedVisual={(calcId) => {
+              if (calcId === 'medical') {
+                return (
+                  <MedicalInflationCalc
+                    state={medicalState}
+                    onChange={setMedicalState}
+                    planMode={planMode}
+                    lang={lang}
+                    isClientView={effectiveClientView}
+                    advisorName={advisorName}
+                    advisorWhatsapp={advisorWhatsapp}
+                    onCopyClientLink={handleCopyClientLink}
+                  />
+                );
+              }
+              if (calcId === 'waiting') {
+                return (
+                  <CostOfWaitingCalc
+                    state={waitingState}
+                    onChange={setWaitingState}
+                    planMode={planMode}
+                    lang={lang}
+                    isClientView={effectiveClientView}
+                    advisorName={advisorName}
+                    advisorWhatsapp={advisorWhatsapp}
+                    onCopyClientLink={handleCopyClientLink}
+                  />
+                );
+              }
+              return (
+                <IncomeHibahCalc
+                  state={incomeState}
+                  onChange={setIncomeState}
+                  planMode={planMode}
+                  lang={lang}
+                  isClientView={effectiveClientView}
+                  advisorName={advisorName}
+                  advisorWhatsapp={advisorWhatsapp}
+                  onCopyClientLink={handleCopyClientLink}
+                />
+              );
+            }}
           />
         )}
 

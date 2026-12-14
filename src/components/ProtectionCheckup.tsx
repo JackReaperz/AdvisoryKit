@@ -28,6 +28,7 @@ interface Props {
   checkupShareUrl: string;
   onJumpToCalculator: (calc: CalculatorId) => void;
   onJumpToDecisionWithBudget: (monthlyBudget: number, goalText: string) => void;
+  renderRecommendedVisual?: (calc: CalculatorId) => React.ReactNode;
 }
 
 type StageId = 'single' | 'parents' | 'family' | 'breadwinner';
@@ -51,6 +52,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
   checkupShareUrl,
   onJumpToCalculator,
   onJumpToDecisionWithBudget,
+  renderRecommendedVisual,
 }) => {
   const term = getTerm(planMode, lang);
   const isTakaful = planMode === 'takaful';
@@ -762,22 +764,46 @@ export const ProtectionCheckup: React.FC<Props> = ({
                     </button>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => onJumpToCalculator(result.recommendedCalc)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-3 text-sm font-semibold transition"
-                  >
-                    <BarChart3 className="w-4 h-4" />
-                    {lang === 'bm'
-                      ? 'Lihat Visual Berkaitan'
-                      : 'Explore Visual Breakdown'}
-                  </button>
+                  {!isClientView && (
+                    <button
+                      type="button"
+                      onClick={() => onJumpToCalculator(result.recommendedCalc)}
+                      className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-4 py-3 text-sm font-semibold transition"
+                    >
+                      <BarChart3 className="w-4 h-4" />
+                      {lang === 'bm'
+                        ? 'Buka Kalkulator Penuh'
+                        : 'Open Full Calculator'}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
           )}
         </div>
       </div>
+
+      {/* Guided 1-Flow Step 2: Auto-Show Their 1 Matching Interactive Visual */}
+      {isComplete && renderRecommendedVisual && (
+        <div className="space-y-3 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full badge-primary">
+                <Sparkles className="w-3.5 h-3.5" />
+                {lang === 'bm'
+                  ? 'Langkah 2: Lihat Visual Anda'
+                  : 'Step 2 of Your Guide: See It Visually'}
+              </span>
+              <h2 className="text-lg font-extrabold text-slate-900 mt-1">
+                {lang === 'bm'
+                  ? 'Cuba laras & lihat bagaimana perlindungan membantu anda'
+                  : 'Play with this interactive visual matched to your answers'}
+              </h2>
+            </div>
+          </div>
+          {renderRecommendedVisual(result.recommendedCalc)}
+        </div>
+      )}
     </div>
   );
 };
