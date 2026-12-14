@@ -7,10 +7,11 @@ import {
   Lock,
   ShieldCheck,
   ShoppingBag,
+  Sparkles,
 } from 'lucide-react';
 import { IncomeCalcState, Language, PlanMode } from '../../types';
 import { getTerm } from '../../data/translations';
-import { formatRM } from '../../utils/formatters';
+import { formatRM, formatShortRM } from '../../utils/formatters';
 import { ActionBar } from '../ActionBar';
 
 interface Props {
@@ -31,7 +32,7 @@ const HOUSEHOLD_SCENARIOS = [
     monthlyIncome: 4000,
     monthlyExpenses: 2500,
     yearsToProtect: 5,
-    existingCoverage: 50000,
+    existingCoverage: 0,
     liquidSavings: 10000,
   },
   {
@@ -40,7 +41,7 @@ const HOUSEHOLD_SCENARIOS = [
     monthlyIncome: 6000,
     monthlyExpenses: 4000,
     yearsToProtect: 10,
-    existingCoverage: 100000,
+    existingCoverage: 0,
     liquidSavings: 20000,
   },
   {
@@ -49,7 +50,7 @@ const HOUSEHOLD_SCENARIOS = [
     monthlyIncome: 8500,
     monthlyExpenses: 6000,
     yearsToProtect: 10,
-    existingCoverage: 150000,
+    existingCoverage: 100000,
     liquidSavings: 30000,
   },
   {
@@ -58,10 +59,12 @@ const HOUSEHOLD_SCENARIOS = [
     monthlyIncome: 15000,
     monthlyExpenses: 10000,
     yearsToProtect: 12,
-    existingCoverage: 250000,
+    existingCoverage: 200000,
     liquidSavings: 60000,
   },
 ];
+
+const NEW_HIBAH_PRESETS = [100000, 250000, 500000, 1000000];
 
 export const IncomeHibahCalc: React.FC<Props> = ({
   state,
@@ -75,47 +78,66 @@ export const IncomeHibahCalc: React.FC<Props> = ({
 }) => {
   const captureRef = useRef<HTMLDivElement>(null);
   const [withHibahShield, setWithHibahShield] = useState(false);
+  const [newHibahAmount, setNewHibahAmount] = useState<number>(350000);
+
   const term = getTerm(planMode, lang);
   const isTakaful = planMode === 'takaful';
   const sliderClass = isTakaful ? 'takaful-slider' : 'life-slider';
 
   const totalNeed = state.monthlyExpenses * 12 * state.yearsToProtect;
-  const totalResources = state.existingCoverage + state.liquidSavings;
-  const protectionGap = Math.max(0, totalNeed - totalResources);
-  const effectiveResources = withHibahShield ? totalNeed : totalResources;
-  const effectiveGap = withHibahShield ? 0 : protectionGap;
+  const currentResources = state.existingCoverage + state.liquidSavings;
+  const addedPlan = withHibahShield ? newHibahAmount : 0;
+  const effectiveResources = currentResources + addedPlan;
+
+  const remainingGap = Math.max(0, totalNeed - effectiveResources);
+  const surplusAmount = Math.max(0, effectiveResources - totalNeed);
+
   const runwayMonths =
     state.monthlyExpenses > 0
       ? Math.floor(effectiveResources / state.monthlyExpenses)
       : 0;
-  const runwayYears = withHibahShield
-    ? state.yearsToProtect.toFixed(1)
-    : (runwayMonths / 12).toFixed(1);
-  const coveredPct = withHibahShield
-    ? 100
-    : totalNeed > 0
-    ? Math.min(100, Math.round((totalResources / totalNeed) * 100))
-    : 100;
-  const uncoveredMonths = withHibahShield
-    ? 0
-    : Math.max(0, state.yearsToProtect * 12 - runwayMonths);
+  const runwayYears = (runwayMonths / 12).toFixed(1);
+  const coveredPct =
+    totalNeed > 0
+      ? Math.min(100, Math.round((effectiveResources / totalNeed) * 100))
+      : 100;
+  const uncoveredMonths = Math.max(0, state.yearsToProtect * 12 - runwayMonths);
   const uncoveredYears = (uncoveredMonths / 12).toFixed(1);
 
   const billHome = Math.round(state.monthlyExpenses * 0.45);
   const billLiving = Math.round(state.monthlyExpenses * 0.35);
   const billFamily = Math.max(0, state.monthlyExpenses - billHome - billLiving);
 
+  // Determine how many of the 3 monthly bill tiers are funded across the full target horizon
+  const monthlyFundedAcrossHorizon =
+    state.yearsToProtect > 0
+      ? effectiveResources / (state.yearsToProtect * 12)
+      : 0;
+  const homeCovered = monthlyFundedAcrossHorizon >= billHome;
+  const livingCovered = monthlyFundedAcrossHorizon >= billHome + billLiving;
+  const familyCovered = remainingGap === 0;
+
   const summaryText =
     lang === 'bm'
       ? `*Ringkasan ${term.estateAction} & Aliran Tunai Keluarga*\n` +
         `• Komitmen Bulanan: ${formatRM(state.monthlyExpenses)} × ${state.yearsToProtect} tahun = ${formatRM(totalNeed)}\n` +
-        `• Dana Sedia Ada: ${formatRM(totalResources)} (bertahan ~${(Math.floor(totalResources / Math.max(1, state.monthlyExpenses)) / 12).toFixed(1)} thn)\n` +
-        `• *Jurang Perlindungan: ${formatRM(protectionGap)}*\n\n` +
+        `• Hibah/Hayat Sedia Ada: ${formatRM(state.existingCoverage)} | Simpanan Tunai: ${formatRM(state.liquidSavings)}\n` +
+        (withHibahShield
+          ? `• Pelan ${term.estateAction} Baharu: +${formatRM(newHibahAmount)}\n`
+          : '') +
+        (surplusAmount > 0
+          ? `• *Lebihan Perlindungan: +${formatRM(surplusAmount)}*\n\n`
+          : `• *Baki Jurang Perlindungan: ${formatRM(remainingGap)}*\n\n`) +
         `_Ilustrasi visual oleh ${advisorName || 'Perunding Anda'}._`
       : `*${term.estateAction} & Family Cashflow Summary*\n` +
         `• Monthly Expenses: ${formatRM(state.monthlyExpenses)} × ${state.yearsToProtect} yrs = ${formatRM(totalNeed)}\n` +
-        `• Current Cover + Savings: ${formatRM(totalResources)}\n` +
-        `• *Protection Gap: ${formatRM(protectionGap)}*\n\n` +
+        `• Existing Hibah/Life: ${formatRM(state.existingCoverage)} | Cash Savings: ${formatRM(state.liquidSavings)}\n` +
+        (withHibahShield
+          ? `• New ${term.estateAction} Plan: +${formatRM(newHibahAmount)}\n`
+          : '') +
+        (surplusAmount > 0
+          ? `• *Surplus Cushion: +${formatRM(surplusAmount)}*\n\n`
+          : `• *Remaining Protection Gap: ${formatRM(remainingGap)}*\n\n`) +
         `_Visual guide prepared by ${advisorName || 'Your Advisor'}._`;
 
   return (
@@ -148,37 +170,98 @@ export const IncomeHibahCalc: React.FC<Props> = ({
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               {lang === 'bm'
-                ? `Dengan ${term.estateAction}`
-                : `With ${term.estateAction}`}
+                ? `Tambah ${term.estateAction} (${formatShortRM(newHibahAmount)})`
+                : `Add ${term.estateAction} (${formatShortRM(newHibahAmount)})`}
             </button>
           </div>
 
           <span className="editorial-kicker">
-            {coveredPct}% {lang === 'bm' ? 'TERLINDUNG' : 'COVERED'}
+            {surplusAmount > 0
+              ? lang === 'bm'
+                ? '100%+ · ADA LEBIHAN'
+                : '100%+ · SURPLUS CUSHION'
+              : `${coveredPct}% ${lang === 'bm' ? 'TERLINDUNG' : 'COVERED'}`}
           </span>
         </div>
+
+        {/* Real Calculated Hibah Plan Picker (Visible when With Hibah is toggled ON) */}
+        {withHibahShield && (
+          <div className="py-4 border-t border-b border-slate-200/80 space-y-3 animate-fade-up">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
+                {lang === 'bm'
+                  ? `Pilih Jumlah Pelan ${term.estateAction} Baharu`
+                  : `Choose New ${term.estateAction} Plan Amount`}
+              </span>
+              <span className="font-semibold text-sm text-emerald-400">
+                +{formatRM(newHibahAmount)}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {NEW_HIBAH_PRESETS.map((amt) => (
+                <button
+                  key={amt}
+                  type="button"
+                  onClick={() => setNewHibahAmount(amt)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                    newHibahAmount === amt
+                      ? 'editorial-chip editorial-chip-active'
+                      : 'editorial-chip'
+                  }`}
+                >
+                  +{formatShortRM(amt)}
+                </button>
+              ))}
+            </div>
+            <input
+              type="range"
+              min={50000}
+              max={1500000}
+              step={50000}
+              value={newHibahAmount}
+              onChange={(e) => setNewHibahAmount(Number(e.target.value))}
+              className={`w-full ${sliderClass}`}
+            />
+            <div className="flex justify-between text-[10px] text-slate-500">
+              <span>RM 50k</span>
+              <span>RM 1.5M</span>
+            </div>
+          </div>
+        )}
 
         {/* Big Clay-Style Editorial KPI Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-6 border-b border-slate-200/80">
           <div className="space-y-1">
             <div className="editorial-kicker">
-              {lang === 'bm' ? 'JURANG PERLINDUNGAN' : 'PROTECTION GAP'}
+              {surplusAmount > 0
+                ? lang === 'bm'
+                  ? 'LEBIHAN PERLINDUNGAN'
+                  : 'EXCESS CUSHION'
+                : lang === 'bm'
+                ? 'BAKI JURANG'
+                : 'REMAINING GAP'}
             </div>
             <div
               className={`font-editorial text-4xl sm:text-5xl leading-none ${
-                effectiveGap === 0 ? 'text-emerald-400' : 'text-amber-400'
+                remainingGap === 0 ? 'text-emerald-400' : 'text-amber-400'
               }`}
             >
-              {formatRM(effectiveGap)}
+              {surplusAmount > 0
+                ? `+${formatRM(surplusAmount)}`
+                : formatRM(remainingGap)}
             </div>
             <div className="text-xs text-slate-500">
-              {effectiveGap === 0
+              {surplusAmount > 0
                 ? lang === 'bm'
-                  ? '100% dilindungi'
-                  : '100% protected'
+                  ? 'Melebihi sasaran bil keluarga'
+                  : 'Above your full household target'
+                : remainingGap === 0
+                ? lang === 'bm'
+                  ? 'Tepat menepati sasaran'
+                  : 'Matches full target'
                 : lang === 'bm'
-                ? `Cadangan ${term.estateAction}`
-                : `Suggested ${term.estateAction}`}
+                ? 'Masih perlu ditampung'
+                : 'Still uncovered'}
             </div>
           </div>
 
@@ -211,17 +294,21 @@ export const IncomeHibahCalc: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Open-Canvas Runway Bar (No Heavy Box) */}
+        {/* Open-Canvas Runway Bar */}
         <div className="space-y-2.5">
           <div className="flex justify-between items-baseline text-xs">
             <span className="font-medium text-slate-700">
-              {effectiveGap === 0
+              {surplusAmount > 0
+                ? lang === 'bm'
+                  ? `Semua ${state.yearsToProtect} tahun bil terjamin + lebihan ${formatRM(surplusAmount)}`
+                  : `All ${state.yearsToProtect} yrs covered + ${formatRM(surplusAmount)} extra legacy cushion`
+                : remainingGap === 0
                 ? lang === 'bm'
                   ? `Semua ${state.yearsToProtect} tahun bil keluarga terjamin penuh`
                   : `All ${state.yearsToProtect} years of household bills stay covered`
                 : lang === 'bm'
-                ? `${runwayYears} thn tersedia · ${uncoveredYears} thn masih terdedah`
-                : `${runwayYears} yrs covered · ${uncoveredYears} yrs left exposed`}
+                ? `${runwayYears} thn tersedia · ${uncoveredYears} thn masih belum mencukupi`
+                : `${runwayYears} yrs covered · ${uncoveredYears} yrs still short`}
             </span>
             <span className="text-slate-500">
               {formatRM(effectiveResources)} / {formatRM(totalNeed)}
@@ -235,39 +322,60 @@ export const IncomeHibahCalc: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Hairline-Separated Monthly Bills Breakdown (Zero Boxes) */}
+        {/* Excess Cushion Highlight (Only when surplus > 0!) */}
+        {surplusAmount > 0 && (
+          <div className="py-4 border-t border-slate-200/80 space-y-2 animate-fade-up">
+            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+              <Sparkles className="w-4 h-4" />
+              {lang === 'bm'
+                ? `Apa lagi yang boleh dibantu oleh lebihan +${formatRM(surplusAmount)} ini:`
+                : `What else your +${formatRM(surplusAmount)} excess cushion can cover:`}
+            </div>
+            <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-slate-500">
+              <span>• {lang === 'bm' ? 'Dana pendidikan anak' : 'Children’s education fund'}</span>
+              <span>• {lang === 'bm' ? 'Selesaikan baki hutang / rumah' : 'Clear remaining mortgage / loans'}</span>
+              <span>• {lang === 'bm' ? 'Dana penjagaan ibu bapa' : 'Long-term parent care'}</span>
+              <span>• {lang === 'bm' ? 'Wakaf / sedekah jariah' : 'Legacy gift / charity'}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Hairline-Separated Monthly Bills Breakdown — Dynamically Shows What IS vs IS NOT Covered */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-5 border-t border-b border-slate-200/80">
           {[
             {
               Icon: Home,
               title: lang === 'bm' ? 'Rumah & Utiliti' : 'Home & Utilities',
               amt: billHome,
+              covered: homeCovered,
               sub: lang === 'bm' ? 'Ansuran, sewa, bil' : 'Mortgage, rent, utilities',
             },
             {
               Icon: ShoppingBag,
               title: lang === 'bm' ? 'Makan & Harian' : 'Groceries & Living',
               amt: billLiving,
+              covered: livingCovered,
               sub: lang === 'bm' ? 'Dapur, petrol, harian' : 'Food, transport, daily',
             },
             {
               Icon: GraduationCap,
               title: lang === 'bm' ? 'Keluarga & Pinjaman' : 'Family & Loans',
               amt: billFamily,
+              covered: familyCovered,
               sub: lang === 'bm' ? 'Ibu bapa, anak, kereta' : 'Parents, kids, loans',
             },
-          ].map(({ Icon, title, amt, sub }) => (
+          ].map(({ Icon, title, amt, covered, sub }) => (
             <div key={title} className="flex items-start gap-3">
               <Icon
                 className={`w-4 h-4 shrink-0 mt-1 ${
-                  effectiveGap === 0 ? 'text-emerald-400' : 'text-amber-400'
+                  covered ? 'text-emerald-400' : 'text-amber-400'
                 }`}
               />
               <div className="space-y-0.5">
                 <div className="text-xs font-semibold text-slate-900">{title}</div>
                 <div
                   className={`font-editorial text-2xl leading-tight ${
-                    effectiveGap === 0 ? 'text-emerald-400' : 'text-amber-400'
+                    covered ? 'text-emerald-400' : 'text-amber-400'
                   }`}
                 >
                   ~{formatRM(amt)}
@@ -276,11 +384,13 @@ export const IncomeHibahCalc: React.FC<Props> = ({
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  {effectiveGap === 0
+                  {covered
                     ? lang === 'bm'
-                      ? '✓ Terlindung penuh'
-                      : '✓ Fully covered'
-                    : sub}
+                      ? `✓ Terlindung (${state.yearsToProtect} thn)`
+                      : `✓ Covered (${state.yearsToProtect} yrs)`
+                    : lang === 'bm'
+                    ? `Belum cukup · ${sub}`
+                    : `Shortfall · ${sub}`}
                 </div>
               </div>
             </div>
@@ -323,9 +433,8 @@ export const IncomeHibahCalc: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Minimal Borderless Controls Below Visual — Matching Medical Shield! */}
+      {/* Minimal Borderless Controls Below Visual — Crystal-Clear Labels! */}
       <div className="pt-6 border-t border-slate-200/80 grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Household Scenario Chips */}
         <div className="space-y-4">
           <div className="space-y-2.5">
             <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
@@ -385,10 +494,7 @@ export const IncomeHibahCalc: React.FC<Props> = ({
               <span>RM 25k</span>
             </div>
           </div>
-        </div>
 
-        {/* Fine-Tune Sliders */}
-        <div className="space-y-4">
           <div>
             <div className="flex justify-between text-xs mb-1">
               <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
@@ -414,17 +520,39 @@ export const IncomeHibahCalc: React.FC<Props> = ({
               <span>20 {lang === 'bm' ? 'thn' : 'yrs'}</span>
             </div>
           </div>
+        </div>
 
+        {/* Clearly Separated Existing Hibah/Life vs Liquid Cash Savings */}
+        <div className="space-y-4">
           <div>
-            <div className="flex justify-between text-xs mb-1">
+            <div className="flex justify-between items-center text-xs mb-1">
               <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
                 {lang === 'bm'
-                  ? 'Perlindungan + Simpanan Sedia Ada'
-                  : 'Existing Cover + Cash Savings'}
+                  ? isTakaful
+                    ? 'Hibah / Pampasan Hayat Sedia Ada'
+                    : 'Polisi Hayat Sedia Ada'
+                  : isTakaful
+                  ? 'Existing Hibah / Life Payout'
+                  : 'Existing Life Coverage'}
               </span>
-              <span className="font-semibold text-primary-token">
-                {formatRM(totalResources)}
-              </span>
+              <div className="flex items-center gap-2">
+                {state.existingCoverage > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ ...state, existingCoverage: 0 })}
+                    className="text-[10px] underline text-slate-500 hover:text-slate-900"
+                  >
+                    {lang === 'bm' ? 'Tiada (RM 0)' : 'None (RM 0)'}
+                  </button>
+                )}
+                <span className="font-semibold text-primary-token">
+                  {state.existingCoverage === 0
+                    ? lang === 'bm'
+                      ? 'Tiada (RM 0)'
+                      : 'None (RM 0)'
+                    : formatRM(state.existingCoverage)}
+                </span>
+              </div>
             </div>
             <input
               type="range"
@@ -438,8 +566,47 @@ export const IncomeHibahCalc: React.FC<Props> = ({
               className={`w-full ${sliderClass}`}
             />
             <div className="flex justify-between text-[10px] text-slate-500">
-              <span>RM 0</span>
+              <span>RM 0 ({lang === 'bm' ? 'Tiada' : 'None'})</span>
               <span>RM 1M</span>
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between items-center text-xs mb-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-900">
+                {lang === 'bm'
+                  ? 'Simpanan Tunai (Bank / ASB / FD)'
+                  : 'Cash Savings (Bank / ASB / FD)'}
+              </span>
+              <div className="flex items-center gap-2">
+                {state.liquidSavings > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => onChange({ ...state, liquidSavings: 0 })}
+                    className="text-[10px] underline text-slate-500 hover:text-slate-900"
+                  >
+                    RM 0
+                  </button>
+                )}
+                <span className="font-semibold text-primary-token">
+                  {formatRM(state.liquidSavings)}
+                </span>
+              </div>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={500000}
+              step={10000}
+              value={state.liquidSavings}
+              onChange={(e) =>
+                onChange({ ...state, liquidSavings: Number(e.target.value) })
+              }
+              className={`w-full ${sliderClass}`}
+            />
+            <div className="flex justify-between text-[10px] text-slate-500">
+              <span>RM 0</span>
+              <span>RM 500k</span>
             </div>
           </div>
         </div>

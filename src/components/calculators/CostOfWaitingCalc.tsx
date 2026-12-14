@@ -55,19 +55,24 @@ const WAITING_SCENARIOS = [
 
 const AGE_RATE_ANCHORS: [number, number][] = [
   [0, 15],
-  [20, 18],
-  [25, 22],
-  [30, 28],
-  [35, 38],
-  [40, 55],
-  [45, 82],
-  [50, 125],
-  [55, 190],
-  [60, 290],
-  [65, 430],
-  [75, 720],
+  [10, 19],
+  [20, 23],
+  [25, 28],
+  [30, 36],
+  [35, 48],
+  [40, 68],
+  [45, 98],
+  [50, 145],
+  [55, 215],
+  [60, 315],
+  [65, 455],
+  [75, 740],
 ];
 
+/**
+ * Smooth, strictly increasing illustrative monthly estimate across ALL ages (0-75)
+ * and ALL coverage levels (RM 50k - RM 2M+) with no artificial flat floor clamping.
+ */
 function illustrativeMonthlyCost(age: number, coverage: number): number {
   const safeAge = Math.max(0, Math.min(75, age));
   let ratePer100k = AGE_RATE_ANCHORS[AGE_RATE_ANCHORS.length - 1][1];
@@ -82,7 +87,9 @@ function illustrativeMonthlyCost(age: number, coverage: number): number {
     }
   }
 
-  return Math.max(50, Math.round((coverage / 100000) * ratePer100k));
+  // Realistic base plan fee that scales gently with age + proportional sum covered
+  const baseFee = 26 + safeAge * 0.65;
+  return Math.round(baseFee + (coverage / 100000) * ratePer100k);
 }
 
 export const CostOfWaitingCalc: React.FC<Props> = ({
@@ -112,12 +119,10 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
   const total20Now = costNow * 12 * 20;
   const total20Delayed = costDelayed * 12 * 20;
   const total20Long = costPlusLong * 12 * 20;
+  const extraMonthly = Math.max(0, costDelayed - costNow);
+  const percentHigher =
+    costNow > 0 ? Math.round(((costDelayed - costNow) / costNow) * 100) : 0;
   const extraOver20Years = Math.max(0, total20Delayed - total20Now);
-  const coveragePer100Now = Math.round((100 / costNow) * state.targetCoverage);
-  const coveragePer100Delayed = Math.round(
-    (100 / costDelayed) * state.targetCoverage
-  );
-  const extraCoveragePer100 = Math.max(0, coveragePer100Now - coveragePer100Delayed);
 
   const max20 = Math.max(total20Long, 1);
   const coinsNow = Math.max(3, Math.round((total20Now / max20) * 10));
@@ -255,22 +260,31 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
             <div className="editorial-kicker">
               {viewMode === 'now'
                 ? lang === 'bm'
-                  ? 'EKSTRA KUASA RM100'
-                  : 'EXTRA COVER / RM100'
+                  ? 'JIMAT BULANAN'
+                  : 'MONTHLY SAVINGS'
                 : lang === 'bm'
-                ? 'SUSUT KUASA RM100'
-                : 'LOST COVER / RM100'}
+                ? 'TAMBAHAN BULANAN'
+                : 'EXTRA MONTHLY COST'}
             </div>
             <div
               className={`font-editorial text-4xl sm:text-5xl leading-none ${
                 viewMode === 'now' ? 'text-emerald-400' : 'text-rose-400'
               }`}
             >
-              {viewMode === 'now' ? '+' : '-'}
-              {formatShortRM(extraCoveragePer100)}
+              {viewMode === 'now' ? '-' : '+'}
+              {formatRM(extraMonthly)}
+              <span className="font-sans text-xs font-semibold text-slate-500">
+                /{lang === 'bm' ? 'bln' : 'mo'}
+              </span>
             </div>
             <div className="text-xs text-slate-500">
-              {lang === 'bm' ? 'Nilai setiap RM100/bln' : 'Coverage per RM100/mo'}
+              {viewMode === 'now'
+                ? lang === 'bm'
+                  ? `${percentHigher}% lebih rendah setiap bulan`
+                  : `${percentHigher}% lower every month`
+                : lang === 'bm'
+                ? `+${percentHigher}% lebih mahal setiap bulan`
+                : `+${percentHigher}% higher every month`}
             </div>
           </div>
 
