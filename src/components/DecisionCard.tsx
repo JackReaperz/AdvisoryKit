@@ -87,13 +87,13 @@ export const DecisionCard: React.FC<Props> = ({
   const clientChoiceMsg = (choice: 'A' | 'B' | 'tweak') => {
     if (choice === 'A') {
       return lang === 'bm'
-        ? `Hai ${advisorName}, saya dah tengok ringkasan 2 pilihan tu. Saya lebih selesa dengan Pilihan A (${state.optionA.label} - anggaran ${formatRM(state.optionA.monthlyRM)}/bln). Boleh sediakan sebut harga rasmi MPOS untuk saya?`
-        : `Hi ${advisorName}, I reviewed the 2-option summary and I prefer Option A (${state.optionA.label} - est. ${formatRM(state.optionA.monthlyRM)}/mo). Could you generate the official MPOS quotation for me?`;
+        ? `Hai ${advisorName}, saya lebih minat Pilihan A (${state.optionA.label} - anggaran ${formatRM(state.optionA.monthlyRM)}/bln). Hubungi saya untuk jana sebut harga sebenar yang tepat untuk saya.`
+        : `Hi ${advisorName}, I prefer Option A (${state.optionA.label} - est. ${formatRM(state.optionA.monthlyRM)}/mo). Contacting you to generate the specific actual price quote for me.`;
     }
     if (choice === 'B') {
       return lang === 'bm'
-        ? `Hai ${advisorName}, saya dah tengok ringkasan 2 pilihan tu. Saya lebih minat Pilihan B (${state.optionB.label} - anggaran ${formatRM(state.optionB.monthlyRM)}/bln). Boleh sediakan sebut harga rasmi MPOS untuk saya?`
-        : `Hi ${advisorName}, I reviewed the 2-option summary and I prefer Option B (${state.optionB.label} - est. ${formatRM(state.optionB.monthlyRM)}/mo). Could you generate the official MPOS quotation for me?`;
+        ? `Hai ${advisorName}, saya lebih minat Pilihan B (${state.optionB.label} - anggaran ${formatRM(state.optionB.monthlyRM)}/bln). Hubungi saya untuk jana sebut harga sebenar yang tepat untuk saya.`
+        : `Hi ${advisorName}, I prefer Option B (${state.optionB.label} - est. ${formatRM(state.optionB.monthlyRM)}/mo). Contacting you to generate the specific actual price quote for me.`;
     }
     return lang === 'bm'
       ? `Hai ${advisorName}, terima kasih sebab ringkaskan pilihan ni! Boleh kita laras sikit anggaran bajet bulanannya?`
@@ -478,10 +478,12 @@ export const DecisionCard: React.FC<Props> = ({
                         isRec ? 'btn-primary' : 'btn-accent'
                       }`}
                     >
-                      <MessageCircle className="w-4 h-4" />
-                      {lang === 'bm'
-                        ? `Saya Pilih ${tag} →`
-                        : `I Prefer ${tag} →`}
+                      <MessageCircle className="w-4 h-4 shrink-0" />
+                      <span className="text-center leading-snug">
+                        {lang === 'bm'
+                          ? `Saya Pilih ${tag} — Hubungi Ejen untuk Sebut Harga Sebenar`
+                          : `I Prefer ${tag} — Contact Agent for Actual Price Quote`}
+                      </span>
                     </a>
                   )}
                 </div>

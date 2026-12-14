@@ -48,6 +48,21 @@ import { DecisionCard } from './components/DecisionCard';
 
 const STORAGE_KEY = 'advisorkit_my_profile_v1';
 const THEME_KEY = 'advisorkit_my_theme_v1';
+const AGENT_UNLOCK_KEY = 'advisorkit_my_agent_unlocked_v1';
+
+function checkAgentUnlocked(): boolean {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('client') === '1') return false;
+    if (q.get('agent') === '1') {
+      localStorage.setItem(AGENT_UNLOCK_KEY, '1');
+      return true;
+    }
+    return localStorage.getItem(AGENT_UNLOCK_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 const DEFAULT_PROFILE: AgentProfile = {
   name: '',
@@ -88,10 +103,12 @@ function loadTheme(): { appearance: ThemeAppearance; scheme: ColorScheme } {
 export default function App() {
   const sharedPayload = useMemo(() => parseSharedClientUrl(), []);
   const isSharedClientLink = Boolean(sharedPayload);
+  const isAgentUnlocked = useMemo(() => checkAgentUnlocked(), []);
+  const isLockedCustomerView = isSharedClientLink || !isAgentUnlocked;
 
   const [profile, setProfile] = useState<AgentProfile>(() => loadProfile());
   const [showProfileModal, setShowProfileModal] = useState<boolean>(
-    () => !isSharedClientLink && !loadProfile().onboarded
+    () => !isLockedCustomerView && !loadProfile().onboarded
   );
 
   const initialTheme = useMemo(() => loadTheme(), []);
@@ -195,7 +212,7 @@ export default function App() {
     }
   }, [profile.licenseType, isSharedClientLink]);
 
-  const effectiveClientView = isSharedClientLink || presentMode;
+  const effectiveClientView = isLockedCustomerView || presentMode;
   const isTakaful = planMode === 'takaful';
   const t = UI_TEXT[lang];
   const schemeCfg = COLOR_SCHEMES[colorScheme];
@@ -340,7 +357,7 @@ export default function App() {
           {/* Right Controls */}
           <div className="flex flex-wrap items-center gap-2">
             {/* License / Plan Mode Switcher */}
-            {!isSharedClientLink && profile.licenseType === 'dual' ? (
+            {!isLockedCustomerView && profile.licenseType === 'dual' ? (
               <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
                 <button
                   type="button"
@@ -491,7 +508,7 @@ export default function App() {
             </div>
 
             {/* Presentation Mode Toggle (Agent only) */}
-            {!isSharedClientLink && (
+            {!isLockedCustomerView && (
               <button
                 type="button"
                 onClick={() => {
@@ -513,7 +530,7 @@ export default function App() {
             )}
 
             {/* Agent Profile Settings */}
-            {!isSharedClientLink && !presentMode && (
+            {!isLockedCustomerView && !presentMode && (
               <button
                 type="button"
                 onClick={() => setShowProfileModal(true)}
@@ -526,8 +543,8 @@ export default function App() {
           </div>
         </div>
 
-        {/* Main Section Switcher (Hidden on shared client links so clients only see the exact tool sent to them) */}
-        {!isSharedClientLink && (
+        {/* Main Section Switcher (Hidden on customer links & unauthenticated visits so clients cannot access agent tools) */}
+        {!isLockedCustomerView && (
           <div className="max-w-6xl mx-auto px-4 pb-2.5 flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -607,8 +624,8 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-5">
-        {isSharedClientLink &&
-          sharedPayload?.section === 'checkup' &&
+        {isLockedCustomerView &&
+          (sharedPayload?.section === 'checkup' || !isSharedClientLink) &&
           section === 'calculators' && (
             <button
               type="button"
@@ -759,7 +776,7 @@ export default function App() {
       >
         <div className="max-w-6xl mx-auto px-4 py-4 text-[11px] text-slate-500 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <p>{t.disclaimer}</p>
-          {profile.name && !isSharedClientLink && (
+          {profile.name && !isLockedCustomerView && (
             <span className="shrink-0 font-bold text-primary-token">
               {profile.name}
               {profile.agency ? ` • ${profile.agency}` : ''}
@@ -769,7 +786,7 @@ export default function App() {
       </footer>
 
       {/* Onboarding / Profile Modal */}
-      {showProfileModal && !isSharedClientLink && (
+      {showProfileModal && !isLockedCustomerView && (
         <ProfileModal
           profile={profile}
           lang={lang}
