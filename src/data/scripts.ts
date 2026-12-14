@@ -8,6 +8,133 @@ import { ScriptItem } from '../types';
  * - Emotionally resonant & curiosity-driven
  */
 export const WHATSAPP_SCRIPTS: ScriptItem[] = [
+  // ===================== ZERO-PITCH & YEAR-END CLOSERS =====================
+  {
+    id: 'ice-zero-pitch-checkup',
+    category: 'icebreakers',
+    title: {
+      en: 'Zero-Pitch "Mind Testing This?" Checkup Invite',
+      bm: 'Jemputan Tanpa Menjual "Tolong Cuba Alat Ni?"',
+    },
+    situation: {
+      en: 'Hate pitching? Ask for feedback on your 60-Second Checkup link instead. Zero sales pressure—curiosity does the work.',
+      bm: 'Tak suka menjual? Minta maklum balas untuk pautan Semakan 60-Saat anda. Tiada tekanan langsung—rasa ingin tahu buat kerja.',
+    },
+    body: {
+      takaful: {
+        en: {
+          casual:
+            'Hey [Client Name]! Random favour—I just put together a 60-second Malaysia protection checkup tool (no login, no phone number needed). Mind testing it and telling me if the score feels accurate? Promise not selling anything! 😅 [Paste Checkup Link] — [Agent Name]',
+          formal:
+            'Hi [Client Name], hope your week is going smoothly. I recently created a quick 60-second Takaful & medical checkup tool (no signup needed) to help people spot blind spots easily. Would you mind trying it out and sharing your honest feedback? [Paste Checkup Link] — [Agent Name]',
+        },
+        bm: {
+          casual:
+            'Hai [Client Name]! Minta tolong sikit boleh? Saya baru buat alat Semakan Perlindungan 60-Saat (tak payah login atau isi nombor). Boleh tolong test & bagitahu skor dia rasa tepat tak? Janji tak jual apa-apa! 😅 [Tampal Pautan Semakan] — [Agent Name]',
+          formal:
+            'Assalamualaikum / Hai [Client Name], saya baru membangunkan alat Semakan Perlindungan Takaful 60-Saat yang ringkas (tiada pendaftaran diperlukan). Boleh saya minta pendapat jujur awak jika cuba sebentar? [Tampal Pautan Semakan] — [Agent Name]',
+        },
+      },
+      life: {
+        en: {
+          casual:
+            'Hey [Client Name]! Quick favour—I built a 60-second Malaysia protection checkup (no signup, no phone number needed). Mind testing it and telling me if the score feels accurate? Promise zero sales pitch! 😅 [Paste Checkup Link] — [Agent Name]',
+          formal:
+            'Hi [Client Name], hope you’re having a good week. I put together a quick 60-second protection checkup tool (no signup required) to make spotting coverage gaps simple. Would you mind testing it and letting me know what you think? [Paste Checkup Link] — [Agent Name]',
+        },
+        bm: {
+          casual:
+            'Hai [Client Name]! Minta tolong sikit—saya baru siapkan Semakan Perlindungan 60-Saat (tak perlu login atau isi nombor). Boleh tolong cuba & bagitahu keputusan dia okay tak? Janji tak menjual! 😅 [Tampal Pautan Semakan] — [Agent Name]',
+          formal:
+            'Hai [Client Name], saya baru siapkan alat Semakan Perlindungan 60-Saat yang ringkas (tiada pendaftaran). Jika berkelapangan, boleh kongsikan pandangan jujur awak selepas mencubanya? [Tampal Pautan Semakan] — [Agent Name]',
+        },
+      },
+    },
+  },
+  {
+    id: 'fu-yearend-cleanup',
+    category: 'followup',
+    title: {
+      en: 'Year-End "Close the File" Text (Revives Ghosted Leads)',
+      bm: 'Mesej "Tutup Fail Akhir Tahun" (Hidupkan Semula Prospek Senyap)',
+    },
+    situation: {
+      en: 'Highest-reply message for people who said "thinking about it" or ghosted. Giving them an easy out triggers honest replies.',
+      bm: 'Mesej kadar balasan tertinggi untuk prospek yang senyap atau "nak fikir dulu". Memberi jalan keluar yang mudah buat mereka balas jujur.',
+    },
+    body: {
+      takaful: {
+        en: {
+          casual:
+            'Hey [Client Name], I’m wrapping up my files for the year and saw we never finished looking at your Takaful plan. Totally no pressure—should I close your file out for now, or is this still something you want to sort before the new year? — [Agent Name]',
+          formal:
+            'Hi [Client Name], I’m currently organizing my year-end client files and noticed we left your Takaful review open. No obligation at all—would you like me to close out your file for the year, or is this still on your radar before 31 December? — [Agent Name]',
+        },
+        bm: {
+          casual:
+            'Hai [Client Name], saya tengah kemas fail hujung tahun dan perasan pelan Takaful kita hari tu tergantung. Tak ada paksaan langsung ya—patut saya tutup dulu fail awak, atau awak masih nak selesaikan sebelum tahun baru? — [Agent Name]',
+          formal:
+            'Assalamualaikum / Hai [Client Name], saya sedang mengemas kini fail hujung tahun dan mendapati semakan Takaful awak masih terbuka. Tiada paksaan langsung—adakah awak mahu saya tutup fail ini dahulu, atau masih bercadang untuk selesaikan sebelum 31 Disember? — [Agent Name]',
+        },
+      },
+      life: {
+        en: {
+          casual:
+            'Hey [Client Name], I’m wrapping up my files for the year and saw we never finished your protection plan. Zero pressure—should I close your file out for now, or is this still something you want to settle before the new year? — [Agent Name]',
+          formal:
+            'Hi [Client Name], I’m currently closing out my year-end files and noticed your protection quote is still open. No hard feelings either way—should I close your file for now, or is this still something you’d like to wrap up before 31 December? — [Agent Name]',
+        },
+        bm: {
+          casual:
+            'Hai [Client Name], saya tengah kemas fail hujung tahun dan perasan pelan perlindungan kita hari tu belum selesai. Tiada paksaan langsung—saya tutup dulu fail awak, atau awak masih nak uruskan sebelum tahun baru? — [Agent Name]',
+          formal:
+            'Hai [Client Name], saya sedang mengemas fail hujung tahun dan mendapati sebut harga perlindungan awak masih terbuka. Tiada paksaan—patut saya tutup fail ini dahulu, atau masih dalam perancangan sebelum 31 Disember? — [Agent Name]',
+        },
+      },
+    },
+  },
+  {
+    id: 'fu-post-quote-disarmer',
+    category: 'followup',
+    title: {
+      en: 'Post-Quotation Disarmer ("Budget or Too Complicated?")',
+      bm: 'Penawar Lepas Sebut Harga ("Bajet atau Terlalu Rumit?")',
+    },
+    situation: {
+      en: 'Send this when someone went quiet after seeing a quotation. Pair it with your 1-Screen 2-Option Card!',
+      bm: 'Hantar bila prospek senyap lepas tengok sebut harga. Padankan dengan Kad 2 Pilihan anda!',
+    },
+    body: {
+      takaful: {
+        en: {
+          casual:
+            'Hey [Client Name], totally fair if life got busy! Just so I don’t spam you—when you looked at the Takaful quote, was the monthly amount a bit high, or did the document just feel too complicated? I can simplify it into 2 tiny options on 1 screen if that helps 😊 — [Agent Name]',
+          formal:
+            'Hi [Client Name], hope you’re doing well. Just checking in briefly—after reviewing the Takaful quotation, was the monthly contribution outside your comfort zone, or would a simpler 1-page comparison of 2 options make it easier to decide? Happy to prepare that for you. — [Agent Name]',
+        },
+        bm: {
+          casual:
+            'Hai [Client Name], faham sangat kalau tengah sibuk! Cuma nak tanya jujur supaya saya tak mengganggu—lepas tengok sebut harga Takaful tu, bajet bulanan agak tinggi ke, atau dokumen tu rasa terlalu rumit? Saya boleh ringkaskan jadi 2 pilihan mudah dalam 1 skrin je 😊 — [Agent Name]',
+          formal:
+            'Assalamualaikum / Hai [Client Name], cuma nak pastikan—selepas melihat sebut harga Takaful tempoh hari, adakah sumbangan bulanan kurang selesa atau lebih mudah jika saya ringkaskan kepada 2 pilihan jelas dalam 1 muka surat? Saya sedia bantu. — [Agent Name]',
+        },
+      },
+      life: {
+        en: {
+          casual:
+            'Hey [Client Name], totally fair if work got crazy! Just so I don’t bother you—after seeing the quote, was the monthly budget a bit high, or did the PDF just feel way too long? I can strip it down to 2 simple options on 1 screen if that helps 😊 — [Agent Name]',
+          formal:
+            'Hi [Client Name], hope your week is going well. Quick question—after reviewing the quotation, was the monthly premium above what you had in mind, or would a cleaner 1-page summary with 2 options be easier to compare? Happy to send that over. — [Agent Name]',
+        },
+        bm: {
+          casual:
+            'Hai [Client Name], faham sangat kalau kerja sibuk! Nak tanya jujur—lepas tengok sebut harga tu, bajet bulanan rasa tinggi sikit ke, atau PDF tu terlalu panjang? Saya boleh ringkaskan jadi 2 pilihan mudah dalam 1 skrin je 😊 — [Agent Name]',
+          formal:
+            'Hai [Client Name], cuma nak bertanya—selepas menyemak sebut harga tempoh hari, adakah premium bulanan di luar bajet atau lebih mudah jika saya sediakan ringkasan 1 muka surat dengan 2 pilihan? Saya sedia bantu. — [Agent Name]',
+        },
+      },
+    },
+  },
   // ===================== ICEBREAKERS =====================
   {
     id: 'ice-warm-friend',

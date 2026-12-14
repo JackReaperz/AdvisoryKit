@@ -3,7 +3,9 @@ import {
   Activity,
   BarChart3,
   BookOpen,
+  ClipboardCheck,
   Clock,
+  Columns2,
   Globe,
   Lock,
   MessageSquareText,
@@ -19,6 +21,7 @@ import {
   AgentProfile,
   CalculatorId,
   ColorScheme,
+  DecisionCardState,
   IncomeCalcState,
   Language,
   MainSection,
@@ -40,6 +43,8 @@ import { CostOfWaitingCalc } from './components/calculators/CostOfWaitingCalc';
 import { VisualStories } from './components/VisualStories';
 import { ScriptsHub } from './components/ScriptsHub';
 import { ProfileModal } from './components/ProfileModal';
+import { ProtectionCheckup } from './components/ProtectionCheckup';
+import { DecisionCard } from './components/DecisionCard';
 
 const STORAGE_KEY = 'advisorkit_my_profile_v1';
 const THEME_KEY = 'advisorkit_my_theme_v1';
@@ -106,11 +111,43 @@ export default function App() {
     return 'takaful';
   });
 
-  const [section, setSection] = useState<MainSection>('calculators');
+  const [section, setSection] = useState<MainSection>(
+    () => sharedPayload?.section || 'checkup'
+  );
   const [activeCalc, setActiveCalc] = useState<CalculatorId>(
     () => sharedPayload?.calc || 'income'
   );
   const [presentMode, setPresentMode] = useState<boolean>(false);
+
+  const [decisionState, setDecisionState] = useState<DecisionCardState>(() => {
+    if (sharedPayload?.decision) return sharedPayload.decision;
+    return {
+      clientName: '',
+      clientGoal:
+        'Protect savings from sudden hospital bills & keep monthly cashflow safe',
+      deadlineNote:
+        'Lock in current age-next-birthday & year-end rate before 31 Dec.',
+      recommended: 'B',
+      optionA: {
+        label: 'Essential Shield',
+        monthlyRM: 160,
+        highlights: [
+          'Personal Medical Card (RM 1M+ Annual Limit)',
+          'Covers Private Hospitalization & Surgery',
+          'Fits comfortably under RM 6/day',
+        ],
+      },
+      optionB: {
+        label: 'Full Family Shield',
+        monthlyRM: 260,
+        highlights: [
+          'High-Limit Medical Card (RM 1.5M+ Annual)',
+          'Critical Illness + Income Replacement Cash',
+          'Hibah / Family Cashflow Protection',
+        ],
+      },
+    };
+  });
 
   const [incomeState, setIncomeState] = useState<IncomeCalcState>({
     monthlyIncome: sharedPayload?.income?.monthlyIncome ?? 6000,
@@ -188,12 +225,51 @@ export default function App() {
       profile,
       planMode,
       lang,
+      section: 'calculators',
       calc: activeCalc,
       income: incomeState,
       medical: medicalState,
       waiting: waitingState,
     });
     navigator.clipboard.writeText(url).catch(() => {});
+  };
+
+  const handleCopyDecisionLink = () => {
+    const url = buildShareableClientUrl({
+      profile,
+      planMode,
+      lang,
+      section: 'decision',
+      decision: decisionState,
+    });
+    navigator.clipboard.writeText(url).catch(() => {});
+  };
+
+  const checkupShareUrl = useMemo(
+    () =>
+      buildShareableClientUrl({
+        profile,
+        planMode,
+        lang,
+        section: 'checkup',
+      }),
+    [profile, planMode, lang]
+  );
+
+  const handleJumpToDecisionWithBudget = (
+    monthlyBudget: number,
+    goalText: string
+  ) => {
+    const optA = Math.max(100, Math.round((monthlyBudget * 0.8) / 10) * 10);
+    const optB = Math.max(optA + 50, Math.round((monthlyBudget * 1.15) / 10) * 10);
+    setDecisionState((prev) => ({
+      ...prev,
+      clientGoal: goalText,
+      optionA: { ...prev.optionA, monthlyRM: optA },
+      optionB: { ...prev.optionB, monthlyRM: optB },
+    }));
+    setSection('decision');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleShowVisualProof = (calc: CalculatorId) => {
@@ -454,8 +530,37 @@ export default function App() {
         <div className="max-w-6xl mx-auto px-4 pb-2.5 flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => setSection('checkup')}
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
+              section === 'checkup'
+                ? 'btn-primary shadow-sm'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <ClipboardCheck className="w-4 h-4" />
+            {t.navCheckup}
+            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full badge-accent">
+              New
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setSection('decision')}
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
+              section === 'decision'
+                ? 'btn-primary shadow-sm'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <Columns2 className="w-4 h-4" />
+            {t.navDecision}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setSection('calculators')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
               section === 'calculators'
                 ? 'btn-primary shadow-sm'
                 : 'text-slate-600 hover:bg-slate-100'
@@ -468,7 +573,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setSection('stories')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
               section === 'stories'
                 ? 'btn-primary shadow-sm'
                 : 'text-slate-600 hover:bg-slate-100'
@@ -485,7 +590,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setSection('scripts')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition ${
+              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold transition ${
                 section === 'scripts'
                   ? 'btn-primary shadow-sm'
                   : 'text-slate-600 hover:bg-slate-100'
@@ -500,6 +605,33 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-5">
+        {section === 'checkup' && (
+          <ProtectionCheckup
+            lang={lang}
+            planMode={planMode}
+            isClientView={effectiveClientView}
+            advisorName={advisorName}
+            advisorWhatsapp={advisorWhatsapp}
+            checkupShareUrl={checkupShareUrl}
+            onJumpToCalculator={handleShowVisualProof}
+            onJumpToDecisionWithBudget={handleJumpToDecisionWithBudget}
+          />
+        )}
+
+        {section === 'decision' && (
+          <DecisionCard
+            state={decisionState}
+            onChange={setDecisionState}
+            lang={lang}
+            planMode={planMode}
+            isClientView={effectiveClientView}
+            advisorName={advisorName}
+            advisorWhatsapp={advisorWhatsapp}
+            advisorAgency={advisorAgency}
+            onCopyDecisionLink={handleCopyDecisionLink}
+          />
+        )}
+
         {section === 'calculators' && (
           <>
             {/* Calculator Sub-Tabs (Active uses Companion Accent so Primary + Accent always pair!) */}

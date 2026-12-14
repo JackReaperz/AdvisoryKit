@@ -51,6 +51,8 @@ export const UI_TEXT = {
   en: {
     appName: 'AdvisorKit MY',
     tagline: 'Visual Protection & Outreach Toolkit',
+    navCheckup: '60s Checkup',
+    navDecision: '2-Option Card',
     navCalculators: 'Visual Calculators',
     navStories: 'Visual Stories',
     navScripts: 'WhatsApp Scripts',
@@ -97,6 +99,8 @@ export const UI_TEXT = {
   bm: {
     appName: 'AdvisorKit MY',
     tagline: 'Kit Visual Perlindungan & Prospek',
+    navCheckup: 'Semakan 60s',
+    navDecision: 'Kad 2 Pilihan',
     navCalculators: 'Kalkulator Visual',
     navStories: 'Kisah Visual',
     navScripts: 'Skrip WhatsApp',

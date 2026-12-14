@@ -1,7 +1,7 @@
 export type LicenseType = 'dual' | 'takaful-only';
 export type PlanMode = 'takaful' | 'life';
 export type Language = 'en' | 'bm';
-export type MainSection = 'calculators' | 'stories' | 'scripts';
+export type MainSection = 'checkup' | 'decision' | 'calculators' | 'stories' | 'scripts';
 export type CalculatorId = 'income' | 'medical' | 'waiting';
 export type ScriptTone = 'casual' | 'formal';
 export type ScriptCategory = 'icebreakers' | 'objections' | 'followup';
@@ -39,16 +39,33 @@ export interface WaitingCalcState {
   targetCoverage: number;
 }
 
+export interface DecisionOption {
+  label: string;
+  monthlyRM: number;
+  highlights: [string, string, string];
+}
+
+export interface DecisionCardState {
+  clientName: string;
+  clientGoal: string;
+  deadlineNote: string;
+  optionA: DecisionOption;
+  optionB: DecisionOption;
+  recommended: 'A' | 'B';
+}
+
 export interface SharedClientPayload {
   agentName: string;
   agentWhatsapp: string;
   agentAgency: string;
   planMode: PlanMode;
   lang: Language;
+  section: 'checkup' | 'decision' | 'calculators';
   calc: CalculatorId;
   income?: Partial<IncomeCalcState>;
   medical?: Partial<MedicalCalcState>;
   waiting?: Partial<WaitingCalcState>;
+  decision?: DecisionCardState;
 }
 
 export interface ScriptItem {
