@@ -158,8 +158,8 @@ export const DecisionCard: React.FC<Props> = ({
               </h2>
               <p className="text-xs sm:text-sm text-slate-500">
                 {lang === 'bm'
-                  ? 'Isi angka daripada sistem rasmi Great Eastern anda ke dalam 2 pilihan mudah, kemudian hantar pautan klien atau gambar PNG.'
-                  : 'Plug the key numbers from your Great Eastern quote into 2 crystal-clear options, then send the Client Link or PNG card.'}
+                  ? 'Isi angka anggaran daripada sebut harga rasmi anda ke dalam 2 pilihan mudah, kemudian hantar pautan klien atau gambar PNG.'
+                  : 'Plug key figures from your official quotation into 2 crystal-clear options, then send the Client Link or PNG card.'}
               </p>
             </div>
           </div>
@@ -506,11 +506,11 @@ export const DecisionCard: React.FC<Props> = ({
             </div>
           )}
 
-          {/* Non-Guaranteed Estimate / Official MPOS Disclaimer (Included in PNG & Client View) */}
+          {/* Non-Guaranteed Estimate Disclaimer (Included in PNG & Client View) */}
           <p className="text-[11px] text-slate-500 leading-relaxed bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
             {lang === 'bm'
-              ? 'Nota: Angka di atas ialah anggaran ilustrasi sahaja dan bukan kadar terjamin. Sumbangan/premium, manfaat & kelayakan muktamad bergantung kepada umur, jantina, kelas pekerjaan, status merokok, pengunderaitan kesihatan, dan sebut harga rasmi MPOS Great Eastern.'
-              : 'Note: Figures above are illustrative estimates only and not guaranteed rates. Final contribution/premium, benefits, and eligibility depend on age, gender, occupation class, smoker status, health underwriting, and the official Great Eastern MPOS quotation.'}
+              ? 'Nota: Angka di atas ialah anggaran ilustrasi sahaja dan bukan kadar terjamin. Sumbangan/premium, manfaat & kelayakan muktamad bergantung kepada umur, jantina, kelas pekerjaan, status merokok, pengunderaitan kesihatan, dan sebut harga rasmi.'
+              : 'Note: Figures above are illustrative estimates only and not guaranteed rates. Final contribution/premium, benefits, and eligibility depend on age, gender, occupation class, smoker status, health underwriting, and an official quotation.'}
           </p>
 
           {/* Client View "Adjust Budget" Escape Hatch (prevents ghosting!) */}

@@ -129,8 +129,8 @@ export const MedicalInflationCalc: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Controls */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
+        {/* Controls (Second on mobile so visual payoff hits first) */}
+        <div className="order-2 lg:order-1 lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-accent-token" />
@@ -278,10 +278,10 @@ export const MedicalInflationCalc: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Right Visual Output */}
+        {/* Right Visual Output (First on mobile!) */}
         <div
           ref={captureRef}
-          className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5"
+          className="order-1 lg:order-2 lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5"
         >
           {/* Interactive Solution Toggle */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

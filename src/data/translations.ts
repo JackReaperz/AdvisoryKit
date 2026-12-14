@@ -69,7 +69,7 @@ export const UI_TEXT = {
     printCard: 'Print / PDF',
     copied: 'Copied!',
     disclaimer:
-      'Educational & needs-analysis illustration only. Not an official Great Eastern Takaful Berhad or Great Eastern Life Assurance (Malaysia) Berhad quotation. Official rates, terms, and underwriting are generated strictly via Great Eastern’s official quotation system.',
+      'Educational & visual needs-analysis illustration only. Not an official Takaful or Life Insurance quotation. Actual rates, terms, and underwriting are subject to your licensed advisor’s official quotation system.',
     clientViewBanner: 'Prepared to help you visualize your options clearly — by',
     chatWithAdvisor: 'Ask a Question (No Obligation)',
     calcTabs: {
@@ -87,7 +87,7 @@ export const UI_TEXT = {
       whatsappLabel: 'Your WhatsApp Number (Malaysia)',
       whatsappPlaceholder: 'e.g. 012-345 6789',
       agencyLabel: 'Agency / Unit Name (Optional)',
-      agencyPlaceholder: 'e.g. Great Eastern Agency / Al-Ikhlas Group',
+      agencyPlaceholder: 'e.g. Al-Ikhlas Advisory / Wealth Group',
       licenseLabel: 'Your License Type',
       dualTitle: 'Dual License (Takaful + Life)',
       dualDesc: 'Switch freely between Takaful and Conventional Life per client.',
@@ -119,7 +119,7 @@ export const UI_TEXT = {
     printCard: 'Cetak / PDF',
     copied: 'Disalin!',
     disclaimer:
-      'Ilustrasi pendidikan & analisis keperluan sahaja. Bukan sebut harga rasmi Great Eastern Takaful Berhad atau Great Eastern Life Assurance (Malaysia) Berhad. Kadar, terma & pengunderaitan rasmi dijana sepenuhnya melalui sistem sebut harga rasmi Great Eastern.',
+      'Ilustrasi pendidikan & analisis keperluan visual sahaja. Bukan sebut harga rasmi Takaful atau Insurans Hayat. Kadar, terma & pengunderaitan sebenar tertakluk kepada sistem sebut harga rasmi perunding berlesen anda.',
     clientViewBanner: 'Disediakan khas untuk membantu anda lihat pilihan dengan jelas — oleh',
     chatWithAdvisor: 'Tanya Soalan (Tiada Paksaan)',
     calcTabs: {
@@ -137,7 +137,7 @@ export const UI_TEXT = {
       whatsappLabel: 'Nombor WhatsApp Anda (Malaysia)',
       whatsappPlaceholder: 'cth. 012-345 6789',
       agencyLabel: 'Nama Agensi / Unit (Pilihan)',
-      agencyPlaceholder: 'cth. Agensi Great Eastern / Kumpulan Al-Ikhlas',
+      agencyPlaceholder: 'cth. Kumpulan Al-Ikhlas / Agensi Berlesen',
       licenseLabel: 'Jenis Lesen Anda',
       dualTitle: 'Dwilesen (Takaful + Hayat)',
       dualDesc: 'Tukar dengan mudah antara Takaful dan Insurans Hayat mengikut klien.',

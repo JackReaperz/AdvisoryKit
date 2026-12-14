@@ -449,37 +449,37 @@ export const WHATSAPP_SCRIPTS: ScriptItem[] = [
       bm: 'Langkah Lembut ke Sebut Harga Rasmi GE',
     },
     situation: {
-      en: 'Send right after showing the visuals/story so moving to the official Great Eastern iPad quotation feels natural.',
-      bm: 'Hantar sejurus selepas tunjuk visual/kisah supaya langkah ke sebut harga rasmi Great Eastern rasa semula jadi.',
+      en: 'Send right after showing the visuals/story so moving to the official quotation feels natural.',
+      bm: 'Hantar sejurus selepas tunjuk visual/kisah supaya langkah ke sebut harga rasmi rasa semula jadi.',
     },
     linkedCalc: 'income',
     body: {
       takaful: {
         en: {
           casual:
-            'Really enjoyed our chat today [Client Name], thanks for being so open 🙏\n\nBased on the visual gap we saw, let me prepare 2 official Great Eastern Takaful options on my system—one "Essential" and one "Comprehensive", both strictly inside your comfort budget. Just drop me your DOB & smoking status and I’ll send both over tonight! — [Agent Name]',
+            'Really enjoyed our chat today [Client Name], thanks for being so open 🙏\n\nBased on the visual gap we saw, let me prepare 2 official Takaful options for you—one "Essential" and one "Comprehensive", both strictly inside your comfort budget. Just drop me your DOB & smoking status and I’ll send both over tonight! — [Agent Name]',
           formal:
-            'Thank you for the meaningful session today, [Client Name].\n\nBased on the protection gap we reviewed, I’ll gladly prepare two official Great Eastern Takaful illustrations tailored to your comfort budget. Kindly share your date of birth and occupation so I can generate exact official figures for you. — [Agent Name]',
+            'Thank you for the meaningful session today, [Client Name].\n\nBased on the protection gap we reviewed, I’ll gladly prepare two official Takaful illustrations tailored to your comfort budget. Kindly share your date of birth and occupation so I can generate exact official figures for you. — [Agent Name]',
         },
         bm: {
           casual:
-            'Seronok sangat sembang dengan awak hari ni [Client Name], terima kasih sudi berkongsi 🙏\n\nIkut jurang visual yang kita tengok tadi, biar saya sediakan 2 pilihan rasmi Great Eastern Takaful—satu pelan "Asas" dan satu "Komprehensif", dua-dua dalam bajet selesa awak. Cuma hantar tarikh lahir & status merokok, malam ni saya kongsikan! — [Agent Name]',
+            'Seronok sangat sembang dengan awak hari ni [Client Name], terima kasih sudi berkongsi 🙏\n\nIkut jurang visual yang kita tengok tadi, biar saya sediakan 2 pilihan rasmi Takaful—satu pelan "Asas" dan satu "Komprehensif", dua-dua dalam bajet selesa awak. Cuma hantar tarikh lahir & status merokok, malam ni saya kongsikan! — [Agent Name]',
           formal:
-            'Terima kasih atas sesi perkongsian yang bermakna hari ini, [Client Name].\n\nBerdasarkan jurang perlindungan tadi, saya sedia menyediakan dua ilustrasi rasmi Great Eastern Takaful mengikut bajet selesa awak. Mohon kongsikan tarikh lahir dan jenis pekerjaan untuk penjanaan angka rasmi. — [Agent Name]',
+            'Terima kasih atas sesi perkongsian yang bermakna hari ini, [Client Name].\n\nBerdasarkan jurang perlindungan tadi, saya sedia menyediakan dua ilustrasi rasmi Takaful mengikut bajet selesa awak. Mohon kongsikan tarikh lahir dan jenis pekerjaan untuk penjanaan angka rasmi. — [Agent Name]',
         },
       },
       life: {
         en: {
           casual:
-            'Really enjoyed chatting today [Client Name], thanks for your time 🙏\n\nBased on the gap we mapped out, I’ll pull 2 official Great Eastern Life options—one "Essential" and one "Comprehensive"—both within your comfort zone. Just confirm your DOB & smoking status and I’ll share both tonight! — [Agent Name]',
+            'Really enjoyed chatting today [Client Name], thanks for your time 🙏\n\nBased on the gap we mapped out, I’ll pull 2 official Life protection options—one "Essential" and one "Comprehensive"—both within your comfort zone. Just confirm your DOB & smoking status and I’ll share both tonight! — [Agent Name]',
           formal:
-            'Thank you for your time today, [Client Name]. Based on the needs analysis we reviewed, I’ll gladly prepare two official Great Eastern Life quotations within your budget. Please confirm your date of birth and occupation for accurate official figures. — [Agent Name]',
+            'Thank you for your time today, [Client Name]. Based on the needs analysis we reviewed, I’ll gladly prepare two official Life protection quotations within your budget. Please confirm your date of birth and occupation for accurate official figures. — [Agent Name]',
         },
         bm: {
           casual:
-            'Seronok bersembang hari ni [Client Name], terima kasih luangkan masa 🙏\n\nIkut jurang yang kita tengok tadi, saya sediakan 2 pilihan rasmi Great Eastern Life—pelan "Asas" dan "Komprehensif"—ikut bajet selesa awak. Sahkan tarikh lahir & status merokok ya, malam ni saya hantar! — [Agent Name]',
+            'Seronok bersembang hari ni [Client Name], terima kasih luangkan masa 🙏\n\nIkut jurang yang kita tengok tadi, saya sediakan 2 pilihan rasmi Insurans Hayat—pelan "Asas" dan "Komprehensif"—ikut bajet selesa awak. Sahkan tarikh lahir & status merokok ya, malam ni saya hantar! — [Agent Name]',
           formal:
-            'Terima kasih atas masa awak hari ini, [Client Name]. Saya berbesar hati menyediakan dua sebut harga rasmi Great Eastern Life mengikut bajet awak. Mohon sahkan tarikh lahir dan pekerjaan untuk penjanaan rasmi. — [Agent Name]',
+            'Terima kasih atas masa awak hari ini, [Client Name]. Saya berbesar hati menyediakan dua sebut harga rasmi Insurans Hayat mengikut bajet awak. Mohon sahkan tarikh lahir dan pekerjaan untuk penjanaan rasmi. — [Agent Name]',
         },
       },
     },

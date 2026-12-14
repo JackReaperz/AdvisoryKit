@@ -1,13 +1,16 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowRight,
   Baby,
+  CheckCircle2,
   Coins,
   HeartPulse,
   Lock,
   PiggyBank,
   ShieldCheck,
   Stethoscope,
+  TrendingDown,
+  TrendingUp,
 } from 'lucide-react';
 import { Language, PlanMode, WaitingCalcState } from '../../types';
 import { getTerm } from '../../data/translations';
@@ -80,7 +83,7 @@ const WAITING_SCENARIOS = [
 
 /**
  * Realistic Malaysian illustrative protection/Hibah ballpark (monthly RM per RM 100k).
- * Purely educational — actual Great Eastern MPOS rates depend on plan type, gender,
+ * Purely educational — actual official rates depend on plan type, gender,
  * occupation class, smoker status & health underwriting.
  */
 const AGE_RATE_ANCHORS: [number, number][] = [
@@ -126,6 +129,7 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
   onCopyClientLink,
 }) => {
   const captureRef = useRef<HTMLDivElement>(null);
+  const [viewMode, setViewMode] = useState<'now' | 'wait'>('now');
   const term = getTerm(planMode, lang);
   const isTakaful = planMode === 'takaful';
   const sliderClass = isTakaful ? 'takaful-slider' : 'life-slider';
@@ -148,6 +152,7 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
   const coveragePer100Delayed = Math.round(
     (100 / costDelayed) * state.targetCoverage
   );
+  const extraCoveragePer100 = Math.max(0, coveragePer100Now - coveragePer100Delayed);
 
   // Visual coin stack heights (3 to 10 stacked coins proportional to 20-yr spend)
   const max20 = Math.max(total20Long, 1);
@@ -229,8 +234,8 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Controls */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
+        {/* Controls (Second on mobile so visual payoff hits first) */}
+        <div className="order-2 lg:order-1 lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
               {lang === 'bm'
@@ -453,17 +458,129 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
             <Coins className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" />
             <span>
               {lang === 'bm'
-                ? 'Anggaran ilustrasi sahaja. Kadar tepat dijana dalam MPOS Great Eastern.'
-                : 'Illustrative estimate only. Exact rates come from Great Eastern MPOS.'}
+                ? 'Anggaran ilustrasi sahaja. Kadar tepat dijana melalui sebut harga rasmi perunding berlesen anda.'
+                : 'Illustrative estimate only. Exact rates are generated via your licensed advisor’s official quotation.'}
             </span>
           </div>
         </div>
 
-        {/* Visual Output */}
+        {/* Visual Output (First on mobile!) */}
         <div
           ref={captureRef}
-          className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5"
+          className="order-1 lg:order-2 lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5"
         >
+          {/* Interactive Gain vs Loss Toggle */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <PiggyBank className="w-4 h-4 text-primary-token" />
+              {lang === 'bm'
+                ? 'Bandingkan Untung vs Rugi:'
+                : 'Compare What You Gain vs. Lose:'}
+            </div>
+            <div className="inline-flex rounded-xl bg-white p-1 border border-slate-200">
+              <button
+                type="button"
+                onClick={() => setViewMode('now')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  viewMode === 'now'
+                    ? 'btn-primary shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <TrendingUp className="w-3.5 h-3.5" />
+                {lang === 'bm'
+                  ? `Mula Kini (Umur ${state.currentAge})`
+                  : `Start Today (Age ${state.currentAge})`}
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('wait')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  viewMode === 'wait'
+                    ? 'btn-accent shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <TrendingDown className="w-3.5 h-3.5" />
+                {lang === 'bm'
+                  ? `Tunggu ${state.delayYears} Thn (Umur ${delayedAge})`
+                  : `Wait ${state.delayYears} Yrs (Age ${delayedAge})`}
+              </button>
+            </div>
+          </div>
+
+          {/* Explicit GAIN vs LOSS Visual Impact Banner */}
+          {viewMode === 'now' ? (
+            <div className="rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-4 space-y-3">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4" />
+                {lang === 'bm'
+                  ? `Apa yang Anda UNTUNG jika Mula Hari Ini (Umur ${state.currentAge})`
+                  : `What You GAIN by Starting Today (Age ${state.currentAge})`}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div className="rounded-xl bg-white border border-emerald-200 p-3">
+                  <div className="text-[11px] font-semibold text-slate-500">
+                    {lang === 'bm' ? 'Disimpan dalam Poket (20 Thn)' : 'Kept in Your Pocket (20 Yrs)'}
+                  </div>
+                  <div className="text-xl font-extrabold text-emerald-700 mt-0.5">
+                    +{formatRM(extraOver20Years)}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-white border border-emerald-200 p-3">
+                  <div className="text-[11px] font-semibold text-slate-500">
+                    {lang === 'bm' ? 'Perlindungan Ekstra / RM100' : 'Extra Cover per RM100/mo'}
+                  </div>
+                  <div className="text-xl font-extrabold text-emerald-700 mt-0.5">
+                    +{formatShortRM(extraCoveragePer100)}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-white border border-emerald-200 p-3">
+                  <div className="text-[11px] font-semibold text-slate-500">
+                    {lang === 'bm' ? 'Tempoh Dilindungi' : 'Protected Immediately'}
+                  </div>
+                  <div className="text-xl font-extrabold text-emerald-700 mt-0.5">
+                    +{state.delayYears} {lang === 'bm' ? 'tahun awal' : 'extra yrs'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-4 space-y-3">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                <TrendingDown className="w-4 h-4" />
+                {lang === 'bm'
+                  ? `Apa yang Anda RUGI jika Tunggu ${state.delayYears} Tahun (Umur ${delayedAge})`
+                  : `What You LOSE by Waiting ${state.delayYears} Years (Age ${delayedAge})`}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div className="rounded-xl bg-white border border-amber-200 p-3">
+                  <div className="text-[11px] font-semibold text-slate-500">
+                    {lang === 'bm' ? 'Bayar Lebih untuk Pelan Sama' : 'Extra Paid for Same Plan'}
+                  </div>
+                  <div className="text-xl font-extrabold text-rose-700 mt-0.5">
+                    -{formatRM(extraOver20Years)}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-white border border-amber-200 p-3">
+                  <div className="text-[11px] font-semibold text-slate-500">
+                    {lang === 'bm' ? 'Susut Kuasa RM100/bln' : 'Lost Cover per RM100/mo'}
+                  </div>
+                  <div className="text-xl font-extrabold text-rose-700 mt-0.5">
+                    -{formatShortRM(extraCoveragePer100)}
+                  </div>
+                </div>
+                <div className="rounded-xl bg-white border border-amber-200 p-3">
+                  <div className="text-[11px] font-semibold text-slate-500">
+                    {lang === 'bm' ? 'Tahun Tanpa Perisai' : 'Years Unprotected'}
+                  </div>
+                  <div className="text-xl font-extrabold text-rose-700 mt-0.5">
+                    {state.delayYears} {lang === 'bm' ? 'tahun' : 'years'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
           {/* KPI Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="rounded-xl bg-emerald-50/80 border border-emerald-200/70 p-4">
