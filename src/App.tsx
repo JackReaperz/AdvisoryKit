@@ -7,7 +7,9 @@ import {
   Clock,
   Columns2,
   Globe,
+  KeyRound,
   Lock,
+  LogOut,
   MessageSquareText,
   Moon,
   Palette,
@@ -49,16 +51,22 @@ import { DecisionCard } from './components/DecisionCard';
 const STORAGE_KEY = 'advisorkit_my_profile_v1';
 const THEME_KEY = 'advisorkit_my_theme_v1';
 const AGENT_UNLOCK_KEY = 'advisorkit_my_agent_unlocked_v1';
+const ADVISOR_PASSCODE = '2026';
 
 function checkAgentUnlocked(): boolean {
   try {
     const q = new URLSearchParams(window.location.search);
     if (q.get('client') === '1') return false;
-    if (q.get('agent') === '1') {
-      localStorage.setItem(AGENT_UNLOCK_KEY, '1');
-      return true;
-    }
     return localStorage.getItem(AGENT_UNLOCK_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function hasAgentQueryParam(): boolean {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    return q.get('agent') === '1' && q.get('client') !== '1';
   } catch {
     return false;
   }
@@ -103,13 +111,52 @@ function loadTheme(): { appearance: ThemeAppearance; scheme: ColorScheme } {
 export default function App() {
   const sharedPayload = useMemo(() => parseSharedClientUrl(), []);
   const isSharedClientLink = Boolean(sharedPayload);
-  const isAgentUnlocked = useMemo(() => checkAgentUnlocked(), []);
+  const [isAgentUnlocked, setIsAgentUnlocked] = useState<boolean>(() =>
+    checkAgentUnlocked()
+  );
+  const [showAgentLogin, setShowAgentLogin] = useState<boolean>(
+    () => !isSharedClientLink && !checkAgentUnlocked() && hasAgentQueryParam()
+  );
+  const [loginInput, setLoginInput] = useState('');
+  const [loginError, setLoginError] = useState(false);
+
   const isLockedCustomerView = isSharedClientLink || !isAgentUnlocked;
 
   const [profile, setProfile] = useState<AgentProfile>(() => loadProfile());
   const [showProfileModal, setShowProfileModal] = useState<boolean>(
     () => !isLockedCustomerView && !loadProfile().onboarded
   );
+
+  const handleAgentLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (loginInput.trim() === ADVISOR_PASSCODE) {
+      try {
+        localStorage.setItem(AGENT_UNLOCK_KEY, '1');
+      } catch {
+        // ignore
+      }
+      setIsAgentUnlocked(true);
+      setShowAgentLogin(false);
+      setLoginInput('');
+      setLoginError(false);
+      if (!profile.onboarded) {
+        setShowProfileModal(true);
+      }
+    } else {
+      setLoginError(true);
+    }
+  };
+
+  const handleAgentLogout = () => {
+    try {
+      localStorage.removeItem(AGENT_UNLOCK_KEY);
+    } catch {
+      // ignore
+    }
+    setIsAgentUnlocked(false);
+    setPresentMode(false);
+    setSection('checkup');
+  };
 
   const initialTheme = useMemo(() => loadTheme(), []);
   const [appearance, setAppearance] = useState<ThemeAppearance>(
@@ -540,6 +587,18 @@ export default function App() {
                 <Settings className="w-4 h-4" />
               </button>
             )}
+
+            {/* Lock / Logout Agent Mode */}
+            {!isLockedCustomerView && !presentMode && (
+              <button
+                type="button"
+                onClick={handleAgentLogout}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition"
+                title={lang === 'bm' ? 'Kunci Mod Ejen' : 'Lock / Log Out Agent Mode'}
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -782,8 +841,91 @@ export default function App() {
               {profile.agency ? ` • ${profile.agency}` : ''}
             </span>
           )}
+          {!isSharedClientLink && !isAgentUnlocked && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowAgentLogin(true);
+                setLoginError(false);
+              }}
+              className="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-primary-token transition"
+            >
+              <KeyRound className="w-3 h-3" />
+              {lang === 'bm' ? 'Log Masuk Ejen' : 'Advisor Login'}
+            </button>
+          )}
         </div>
       </footer>
+
+      {/* Advisor Login Modal */}
+      {showAgentLogin && !isSharedClientLink && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+            <div className="surface-hero text-white px-5 py-4 flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                <KeyRound className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold leading-tight">
+                  {lang === 'bm' ? 'Log Masuk Mod Ejen' : 'Advisor Mode Login'}
+                </h3>
+                <p className="text-[11px] opacity-85">
+                  {lang === 'bm'
+                    ? 'Masukkan kod akses ejen anda'
+                    : 'Enter your advisor access passcode'}
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleAgentLogin} className="p-5 space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  {lang === 'bm' ? 'Kod Akses (PIN)' : 'Advisor Passcode'}
+                </label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  autoFocus
+                  value={loginInput}
+                  onChange={(e) => {
+                    setLoginInput(e.target.value);
+                    setLoginError(false);
+                  }}
+                  placeholder="••••"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-base font-bold tracking-widest text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-400"
+                />
+                {loginError && (
+                  <p className="text-xs font-semibold text-rose-600 mt-1.5">
+                    {lang === 'bm'
+                      ? 'Kod akses tidak tepat. Cuba lagi.'
+                      : 'Incorrect passcode. Please try again.'}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAgentLogin(false);
+                    setLoginInput('');
+                    setLoginError(false);
+                  }}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                >
+                  {lang === 'bm' ? 'Batal' : 'Cancel'}
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-xl btn-primary px-5 py-2 text-xs font-bold shadow-sm transition"
+                >
+                  {lang === 'bm' ? 'Buka Mod Ejen' : 'Unlock Agent Mode'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Onboarding / Profile Modal */}
       {showProfileModal && !isLockedCustomerView && (
