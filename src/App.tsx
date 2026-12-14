@@ -349,7 +349,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 transition-colors">
+    <div className="min-h-screen flex flex-col transition-colors">
       {/* Shared Client View Banner (Primary + Accent CTA) */}
       {isSharedClientLink && (
         <div className="no-print px-4 py-3 surface-hero text-white">
@@ -380,29 +380,18 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Navigation Bar (60-30-10: Neutral Card + Primary Icon + Accent Top Trim) */}
-      <header
-        className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90"
-        style={{ borderTop: '3px solid var(--accent)' }}
-      >
-        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      {/* Top Navigation Bar — Seamless Minimal Editorial Header */}
+      <header className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
           {/* Brand */}
-          <div className="flex items-center gap-2.5">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm btn-primary relative"
-              style={{ boxShadow: '0 0 0 2px var(--accent)' }}
-            >
-              <ShieldCheck className="w-5 h-5" />
-            </div>
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="w-5 h-5 text-primary-token" />
             <div>
-              <div className="font-display font-extrabold text-slate-900 text-base leading-none flex items-center gap-1.5">
+              <div className="font-editorial text-slate-900 text-xl leading-none flex items-center gap-2">
                 {effectiveClientView ? t.clientAppName : t.appName}
-                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full badge-accent">
-                  {isTakaful ? 'Takaful' : 'Life'}
+                <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  · {isTakaful ? 'Takaful' : 'Life'}
                 </span>
-              </div>
-              <div className="text-[11px] text-slate-500 mt-0.5">
-                {effectiveClientView ? t.clientTagline : t.tagline}
               </div>
             </div>
           </div>
@@ -683,8 +672,8 @@ export default function App() {
         )}
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-5">
+      {/* Main Content — Open Full-Bleed Editorial Canvas */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-5 sm:px-8 py-8 space-y-8">
         {isLockedCustomerView &&
           (sharedPayload?.section === 'checkup' || !isSharedClientLink) &&
           section === 'calculators' && (
@@ -872,12 +861,9 @@ export default function App() {
         )}
       </main>
 
-      {/* Compliance Footer */}
-      <footer
-        className="border-t border-slate-200 bg-white mt-8"
-        style={{ borderBottom: '4px solid var(--primary)' }}
-      >
-        <div className="max-w-6xl mx-auto px-4 py-4 text-[11px] text-slate-500 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      {/* Compliance Footer — Minimal Hairline */}
+      <footer className="border-t border-slate-200/80 mt-12">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-5 text-[11px] text-slate-500 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <p>{t.disclaimer}</p>
           {profile.name && !isLockedCustomerView && (
             <span className="shrink-0 font-bold text-primary-token">

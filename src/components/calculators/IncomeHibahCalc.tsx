@@ -146,7 +146,7 @@ export const IncomeHibahCalc: React.FC<Props> = ({
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Controls (Second on mobile so visual payoff hits first) */}
-        <div className="order-2 lg:order-1 lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
+        <div className="order-2 lg:order-1 lg:col-span-5 pt-2 space-y-5 lg:border-r border-slate-200/80 lg:pr-6">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
               {lang === 'bm'
@@ -356,39 +356,38 @@ export const IncomeHibahCalc: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Right Visual Output Card (First on mobile!) */}
+        {/* Right Visual Output Card (First on mobile — Borderless Editorial Canvas!) */}
         <div
           ref={captureRef}
-          className="order-1 lg:order-2 lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5"
+          className="order-1 lg:order-2 lg:col-span-7 flex flex-col justify-between space-y-6"
         >
           {/* Interactive Before vs After Hibah Shield Toggle */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-primary-token" />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="editorial-kicker">
               {lang === 'bm'
-                ? `Lihat Kesan ${term.estateAction}:`
-                : `See How ${term.estateAction} Solves This:`}
+                ? `LIHAT KESAN ${term.estateAction.toUpperCase()}`
+                : `COMPARE ${term.estateAction.toUpperCase()}`}
             </div>
-            <div className="inline-flex rounded-xl bg-white p-1 border border-slate-200">
+            <div className="inline-flex rounded-full glass-nav-pill p-1">
               <button
                 type="button"
                 onClick={() => setWithHibahShield(false)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
                   !withHibahShield
-                    ? 'btn-accent shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'btn-editorial-cta'
+                    : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 <Lock className="w-3.5 h-3.5" />
-                {lang === 'bm' ? 'Keadaan Semasa' : 'Current Setup Only'}
+                {lang === 'bm' ? 'Keadaan Semasa' : 'Current Setup'}
               </button>
               <button
                 type="button"
                 onClick={() => setWithHibahShield(true)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
                   withHibahShield
-                    ? 'btn-primary shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'btn-editorial-cta'
+                    : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
@@ -399,34 +398,20 @@ export const IncomeHibahCalc: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Top KPI Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div
-              className={`rounded-xl p-4 border ${
-                effectiveGap === 0
-                  ? 'bg-emerald-50/80 border-emerald-200'
-                  : 'bg-rose-50/80 border-rose-200/70'
-              }`}
-            >
-              <div
-                className={`text-xs font-semibold uppercase tracking-wide ${
-                  effectiveGap === 0 ? 'text-emerald-700' : 'text-rose-700'
-                }`}
-              >
-                {lang === 'bm' ? 'Jurang Perlindungan' : 'Protection Gap'}
+          {/* Top Editorial KPI Row (Hairline-separated, Zero Boxes) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pb-5 border-b border-slate-200/80">
+            <div className="space-y-1">
+              <div className="editorial-kicker">
+                {lang === 'bm' ? 'JURANG PERLINDUNGAN' : 'PROTECTION GAP'}
               </div>
               <div
-                className={`text-2xl font-extrabold mt-1 ${
-                  effectiveGap === 0 ? 'text-emerald-700' : 'text-rose-700'
+                className={`font-editorial text-4xl sm:text-5xl leading-none ${
+                  effectiveGap === 0 ? 'text-emerald-400' : 'text-amber-400'
                 }`}
               >
                 {formatRM(effectiveGap)}
               </div>
-              <div
-                className={`text-xs mt-1 ${
-                  effectiveGap === 0 ? 'text-emerald-700' : 'text-rose-600/90'
-                }`}
-              >
+              <div className="text-xs text-slate-500">
                 {effectiveGap === 0
                   ? lang === 'bm'
                     ? '100% dilindungi!'
@@ -437,29 +422,29 @@ export const IncomeHibahCalc: React.FC<Props> = ({
               </div>
             </div>
 
-            <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                {lang === 'bm' ? 'Tempoh Bertahan Kini' : 'Current Family Runway'}
+            <div className="space-y-1">
+              <div className="editorial-kicker">
+                {lang === 'bm' ? 'TEMPOH BERTAHAN' : 'FAMILY RUNWAY'}
               </div>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1 flex items-baseline gap-1.5">
-                {runwayYears}
-                <span className="text-sm font-semibold text-slate-500">
-                  {lang === 'bm' ? 'tahun' : 'yrs'}
+              <div className="font-editorial text-4xl sm:text-5xl text-slate-900 leading-none">
+                {runwayYears}{' '}
+                <span className="font-sans text-xs font-semibold text-slate-500">
+                  {lang === 'bm' ? 'thn' : 'yrs'}
                 </span>
               </div>
-              <div className="text-xs text-slate-500 mt-1">
-                ({runwayMonths} {lang === 'bm' ? 'bulan komitmen' : 'months of expenses'})
+              <div className="text-xs text-slate-500">
+                ({runwayMonths} {lang === 'bm' ? 'bulan bil' : 'months of bills'})
               </div>
             </div>
 
-            <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
-              <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                {lang === 'bm' ? 'Sasaran Dana Keluarga' : 'Total Family Need'}
+            <div className="space-y-1">
+              <div className="editorial-kicker">
+                {lang === 'bm' ? 'SASARAN KELUARGA' : 'TOTAL NEED'}
               </div>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1">
+              <div className="font-editorial text-4xl sm:text-5xl text-slate-900 leading-none">
                 {formatRM(totalNeed)}
               </div>
-              <div className="text-xs text-slate-500 mt-1">
+              <div className="text-xs text-slate-500">
                 {formatRM(state.monthlyExpenses)} × {state.yearsToProtect}{' '}
                 {lang === 'bm' ? 'thn' : 'yrs'}
               </div>
