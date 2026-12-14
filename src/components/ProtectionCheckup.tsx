@@ -58,6 +58,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
   const isTakaful = planMode === 'takaful';
   const [step, setStep] = useState<number>(0);
   const [answers, setAnswers] = useState<Answers>({});
+  const [selectedVisual, setSelectedVisual] = useState<CalculatorId | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
 
@@ -464,6 +465,7 @@ export const ProtectionCheckup: React.FC<Props> = ({
 
   const handleReset = () => {
     setAnswers({});
+    setSelectedVisual(null);
     setStep(0);
   };
 
@@ -783,27 +785,86 @@ export const ProtectionCheckup: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Guided 1-Flow Step 2: Auto-Show Their 1 Matching Interactive Visual */}
-      {isComplete && renderRecommendedVisual && (
-        <div className="space-y-3 pt-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full badge-primary">
-                <Sparkles className="w-3.5 h-3.5" />
-                {lang === 'bm'
-                  ? 'Langkah 2: Lihat Visual Anda'
-                  : 'Step 2 of Your Guide: See It Visually'}
-              </span>
-              <h2 className="text-lg font-extrabold text-slate-900 mt-1">
-                {lang === 'bm'
-                  ? 'Cuba laras & lihat bagaimana perlindungan membantu anda'
-                  : 'Play with this interactive visual matched to your answers'}
-              </h2>
+      {/* Guided 1-Flow Step 2: Auto-Show Their #1 Match + Optional Explorer for the Other 2 */}
+      {isComplete && renderRecommendedVisual && (() => {
+        const activeVisual = selectedVisual || result.recommendedCalc;
+        const visualTabs: { id: CalculatorId; emoji: string; en: string; bm: string }[] = [
+          {
+            id: 'medical',
+            emoji: '🏥',
+            en: 'Medical Shield',
+            bm: 'Perisai Perubatan',
+          },
+          {
+            id: 'income',
+            emoji: '🏡',
+            en: isTakaful ? 'Income & Hibah' : 'Income & Family',
+            bm: isTakaful ? 'Gaji & Hibah' : 'Gaji & Keluarga',
+          },
+          {
+            id: 'waiting',
+            emoji: '🪙',
+            en: 'Cost of Waiting',
+            bm: 'Kos Menunggu',
+          },
+        ];
+
+        return (
+          <div className="space-y-4 pt-2">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full badge-primary">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {lang === 'bm'
+                    ? 'Langkah 2: Lihat Visual Anda'
+                    : 'Step 2 of Your Guide: See It Visually'}
+                </span>
+                <h2 className="text-lg font-extrabold text-slate-900 mt-1">
+                  {lang === 'bm'
+                    ? 'Terokai visual di bawah mengikut keselesaan anda'
+                    : 'Explore your matched visual—or peek at the others anytime'}
+                </h2>
+              </div>
+
+              {/* Clean 3-Pill Visual Switcher */}
+              <div className="flex flex-wrap items-center gap-2">
+                {visualTabs.map((tab) => {
+                  const isActive = activeVisual === tab.id;
+                  const isBestMatch = result.recommendedCalc === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setSelectedVisual(tab.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold border transition ${
+                        isActive
+                          ? 'btn-primary border-primary-token shadow-sm'
+                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span>{tab.emoji}</span>
+                      <span>{lang === 'bm' ? tab.bm : tab.en}</span>
+                      {isBestMatch && (
+                        <span
+                          className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${
+                            isActive
+                              ? 'bg-white/20 text-white'
+                              : 'badge-accent'
+                          }`}
+                        >
+                          {lang === 'bm' ? 'Terbaik' : 'Best Match'}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
+            {renderRecommendedVisual(activeVisual)}
           </div>
-          {renderRecommendedVisual(result.recommendedCalc)}
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 };
