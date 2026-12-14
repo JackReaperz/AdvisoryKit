@@ -42,23 +42,84 @@ const AGE_PRESETS = [
 
 const COVERAGE_PRESETS = [15000, 100000, 500000, 1000000, 2000000, 4000000];
 
-/**
- * Purely educational illustrative index (NOT an official Great Eastern tariff).
- * Supports Age 0 (juvenile/newborn) through Age 70+ smoothly.
- */
-function illustrativeMonthlyCost(age: number, coverage: number): number {
-  const safeAge = Math.max(0, age);
-  let ratePer100k: number;
+const WAITING_SCENARIOS = [
+  {
+    emoji: '🍼',
+    labelEn: 'Newborn Starter',
+    labelBm: 'Asas Bayi Baru',
+    subEn: 'Age 0 • RM 100k',
+    subBm: 'Umur 0 • RM 100k',
+    age: 0,
+    delay: 5,
+    coverage: 100000,
+  },
+  {
+    emoji: '🚗',
+    labelEn: 'Clear Personal Debt',
+    labelBm: 'Lindungi Hutang & Diri',
+    subEn: 'Age 26 • RM 200k',
+    subBm: 'Umur 26 • RM 200k',
+    age: 26,
+    delay: 5,
+    coverage: 200000,
+  },
+  {
+    emoji: '🏠',
+    labelEn: 'Home & Mortgage',
+    labelBm: 'Rumah & Pinjaman',
+    subEn: 'Age 32 • RM 500k',
+    subBm: 'Umur 32 • RM 500k',
+    age: 32,
+    delay: 5,
+    coverage: 500000,
+  },
+  {
+    emoji: '👨‍👩‍👧‍👦',
+    labelEn: 'Family Income Shield',
+    labelBm: 'Perisai Gaji Keluarga',
+    subEn: 'Age 38 • RM 1M',
+    subBm: 'Umur 38 • RM 1J',
+    age: 38,
+    delay: 5,
+    coverage: 1000000,
+  },
+];
 
-  if (safeAge < 25) {
-    // Juvenile/young adult gentle slope from ~RM 20 at Age 0 up to RM 42 at Age 25
-    ratePer100k = 20 + (safeAge / 25) * 22;
-  } else {
-    // Adult step-up (~6.8% p.a. compounding with age)
-    ratePer100k = 42 * Math.pow(1.068, safeAge - 25);
+/**
+ * Realistic Malaysian illustrative protection/Hibah ballpark (monthly RM per RM 100k).
+ * Purely educational — actual Great Eastern MPOS rates depend on plan type, gender,
+ * occupation class, smoker status & health underwriting.
+ */
+const AGE_RATE_ANCHORS: [number, number][] = [
+  [0, 15],
+  [20, 18],
+  [25, 22],
+  [30, 28],
+  [35, 38],
+  [40, 55],
+  [45, 82],
+  [50, 125],
+  [55, 190],
+  [60, 290],
+  [65, 430],
+  [75, 720],
+];
+
+function illustrativeMonthlyCost(age: number, coverage: number): number {
+  const safeAge = Math.max(0, Math.min(75, age));
+  let ratePer100k = AGE_RATE_ANCHORS[AGE_RATE_ANCHORS.length - 1][1];
+
+  for (let i = 0; i < AGE_RATE_ANCHORS.length - 1; i++) {
+    const [a1, r1] = AGE_RATE_ANCHORS[i];
+    const [a2, r2] = AGE_RATE_ANCHORS[i + 1];
+    if (safeAge >= a1 && safeAge <= a2) {
+      const t = (safeAge - a1) / (a2 - a1);
+      ratePer100k = r1 + t * (r2 - r1);
+      break;
+    }
   }
 
-  return Math.max(10, Math.round((coverage / 100000) * ratePer100k));
+  return Math.max(50, Math.round((coverage / 100000) * ratePer100k));
 }
 
 export const CostOfWaitingCalc: React.FC<Props> = ({
@@ -154,9 +215,56 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
             </h2>
             <p className="text-sm text-slate-500 mt-1">
               {lang === 'bm'
-                ? `Tunjukkan bagaimana menangguhkan ${term.productLabel} menaikkan ${term.contributionLower} dari bayi hingga warga emas.`
-                : `Show how delaying ${term.productLabel} raises indicative ${term.contributionLower}s from newborn to senior ages.`}
+                ? `Pilih senario kehidupan di bawah atau laras sendiri untuk melihat anggaran bagaimana menangguhkan ${term.productLabel} menaikkan ${term.contributionLower}.`
+                : `Pick a real-life goal below (or fine-tune) to see how waiting affects estimated ${term.productLabel} ${term.contributionLower}s.`}
             </p>
+          </div>
+
+          {/* Real-Life Goal Scenarios */}
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+              {lang === 'bm'
+                ? 'Pilih Senario Matlamat Sebenar'
+                : 'Pick a Real-Life Protection Goal'}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {WAITING_SCENARIOS.map((sc) => {
+                const active =
+                  state.currentAge === sc.age &&
+                  state.targetCoverage === sc.coverage;
+                return (
+                  <button
+                    key={sc.labelEn}
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        ...state,
+                        currentAge: sc.age,
+                        delayYears: sc.delay,
+                        targetCoverage: sc.coverage,
+                      })
+                    }
+                    className={`rounded-xl border px-3 py-2 text-left transition ${
+                      active
+                        ? 'btn-primary border-primary-token shadow-sm'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="text-xs font-bold leading-tight flex items-center gap-1.5">
+                      <span>{sc.emoji}</span>
+                      <span>{lang === 'bm' ? sc.labelBm : sc.labelEn}</span>
+                    </div>
+                    <div
+                      className={`text-[11px] font-semibold mt-0.5 ${
+                        active ? 'opacity-90' : 'text-slate-500'
+                      }`}
+                    >
+                      {lang === 'bm' ? sc.subBm : sc.subEn}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="space-y-4">

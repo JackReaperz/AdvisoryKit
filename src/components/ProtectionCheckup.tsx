@@ -529,14 +529,14 @@ export const ProtectionCheckup: React.FC<Props> = ({
               ? 'Adakah perlindungan anda cukup untuk kos 2026/2027?'
               : 'Would your current safety net actually hold up today?'}
           </h1>
-          <p className="text-xs sm:text-sm opacity-85 mt-1">
+          <p className="text-xs sm:text-sm opacity-90 mt-1">
             {isComplete
               ? lang === 'bm'
-                ? 'Tiada istilah rumit—hanya jurang utama anda dan langkah paling mudah.'
-                : 'No jargon—just your #1 blind spot and the simplest next step.'
+                ? 'Ambil masa anda—panduan ini hanya untuk membantu anda melihat kedudukan semasa dengan jelas dan tenang.'
+                : 'Take your time—this guide is simply here to help you see where you stand clearly, at your own pace.'
               : lang === 'bm'
-              ? '4 soalan pantas • Tiada nombor telefon diperlukan • Keputusan segera'
-              : '4 quick taps • No signup or phone number needed • Instant score'}
+              ? '4 soalan santai • Tiada jawapan salah • Tiada nombor telefon diperlukan • Hanya untuk bantu anda faham'
+              : '4 quick taps • No right or wrong answers • No signup needed • Built simply to help you see clearly'}
           </p>
 
           {/* Progress Bar */}
@@ -660,8 +660,8 @@ export const ProtectionCheckup: React.FC<Props> = ({
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                   <div className="text-sm text-slate-700 leading-relaxed">
                     {lang === 'bm'
-                      ? `Nak tengok 2 pilihan ringkas dalam bajet ${result.budgetText} tanpa sebut harga 12 muka surat yang memeningkan?`
-                      : `Want to see 2 simple options inside your ${result.budgetText} comfort zone—without a confusing 12-page quotation?`}
+                      ? `Ada soalan atau nak kami bantu terangkan dengan tenang? ${advisorName} boleh sediakan 2 pilihan ringkas dalam bajet ${result.budgetText} untuk anda bandingkan—tiada paksaan langsung.`
+                      : `Have questions or want a hand walking through this? ${advisorName} is happy to share 2 simple options inside your ${result.budgetText} comfort zone so you can compare at your own pace—zero obligation.`}
                   </div>
                 </div>
 

@@ -32,6 +32,57 @@ interface Props {
   onCopyClientLink: () => void;
 }
 
+const HOUSEHOLD_SCENARIOS = [
+  {
+    emoji: '🧑',
+    labelEn: 'Young Working Adult',
+    labelBm: 'Dewasa Bekerja (Bujang)',
+    subEn: 'RM 4k income • RM 2.5k bills',
+    subBm: 'Gaji RM 4k • Bil RM 2.5k',
+    monthlyIncome: 4000,
+    monthlyExpenses: 2500,
+    yearsToProtect: 5,
+    existingCoverage: 50000,
+    liquidSavings: 10000,
+  },
+  {
+    emoji: '🏡',
+    labelEn: 'Supporting Parents',
+    labelBm: 'Bantu Ibu Bapa',
+    subEn: 'RM 6k income • RM 4k bills',
+    subBm: 'Gaji RM 6k • Bil RM 4k',
+    monthlyIncome: 6000,
+    monthlyExpenses: 4000,
+    yearsToProtect: 10,
+    existingCoverage: 100000,
+    liquidSavings: 20000,
+  },
+  {
+    emoji: '👨‍👩‍👧',
+    labelEn: 'Young Family + Home',
+    labelBm: 'Keluarga Muda + Rumah',
+    subEn: 'RM 8.5k income • RM 6k bills',
+    subBm: 'Gaji RM 8.5k • Bil RM 6k',
+    monthlyIncome: 8500,
+    monthlyExpenses: 6000,
+    yearsToProtect: 10,
+    existingCoverage: 150000,
+    liquidSavings: 30000,
+  },
+  {
+    emoji: '💼',
+    labelEn: 'Main Breadwinner',
+    labelBm: 'Ketua Keluarga Utama',
+    subEn: 'RM 15k income • RM 10k bills',
+    subBm: 'Gaji RM 15k • Bil RM 10k',
+    monthlyIncome: 15000,
+    monthlyExpenses: 10000,
+    yearsToProtect: 12,
+    existingCoverage: 250000,
+    liquidSavings: 60000,
+  },
+];
+
 export const IncomeHibahCalc: React.FC<Props> = ({
   state,
   onChange,
@@ -110,9 +161,57 @@ export const IncomeHibahCalc: React.FC<Props> = ({
             </h2>
             <p className="text-sm text-slate-500 mt-1">
               {lang === 'bm'
-                ? 'Laras angka di bawah untuk lihat berapa lama keluarga mampu bertahan jika gaji terhenti.'
-                : 'Adjust the sliders to see how long a family can sustain monthly expenses if income stops.'}
+                ? 'Pilih situasi yang paling dekat dengan anda (atau laras angka sendiri) untuk lihat berapa lama keluarga mampu bertahan.'
+                : 'Pick the closest household scenario below (or fine-tune) to see how long monthly bills stay covered if income stops.'}
             </p>
+          </div>
+
+          {/* Real-Life Household Scenarios */}
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+              {lang === 'bm'
+                ? 'Pilih Situasi Isi Rumah'
+                : 'Pick a Real-Life Household Scenario'}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {HOUSEHOLD_SCENARIOS.map((sc) => {
+                const active =
+                  state.monthlyIncome === sc.monthlyIncome &&
+                  state.monthlyExpenses === sc.monthlyExpenses;
+                return (
+                  <button
+                    key={sc.labelEn}
+                    type="button"
+                    onClick={() =>
+                      onChange({
+                        monthlyIncome: sc.monthlyIncome,
+                        monthlyExpenses: sc.monthlyExpenses,
+                        yearsToProtect: sc.yearsToProtect,
+                        existingCoverage: sc.existingCoverage,
+                        liquidSavings: sc.liquidSavings,
+                      })
+                    }
+                    className={`rounded-xl border px-3 py-2 text-left transition ${
+                      active
+                        ? 'btn-primary border-primary-token shadow-sm'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="text-xs font-bold leading-tight flex items-center gap-1.5">
+                      <span>{sc.emoji}</span>
+                      <span>{lang === 'bm' ? sc.labelBm : sc.labelEn}</span>
+                    </div>
+                    <div
+                      className={`text-[11px] font-semibold mt-0.5 ${
+                        active ? 'opacity-90' : 'text-slate-500'
+                      }`}
+                    >
+                      {lang === 'bm' ? sc.subBm : sc.subEn}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="space-y-4">

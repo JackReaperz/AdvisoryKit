@@ -51,6 +51,8 @@ export const UI_TEXT = {
   en: {
     appName: 'AdvisorKit MY',
     tagline: 'Visual Protection & Outreach Toolkit',
+    clientAppName: 'My Protection Guide',
+    clientTagline: 'Helping you visualize your options, at your own pace',
     navCheckup: '60s Checkup',
     navDecision: '2-Option Card',
     navCalculators: 'Visual Calculators',
@@ -68,8 +70,8 @@ export const UI_TEXT = {
     copied: 'Copied!',
     disclaimer:
       'Educational & needs-analysis illustration only. Not an official Great Eastern Takaful Berhad or Great Eastern Life Assurance (Malaysia) Berhad quotation. Official rates, terms, and underwriting are generated strictly via Great Eastern’s official quotation system.',
-    clientViewBanner: 'Interactive Protection Checkup prepared by',
-    chatWithAdvisor: 'Discuss on WhatsApp',
+    clientViewBanner: 'Prepared to help you visualize your options clearly — by',
+    chatWithAdvisor: 'Ask a Question (No Obligation)',
     calcTabs: {
       income: 'Income & Hibah Gap',
       incomeLife: 'Income & Estate Gap',
@@ -99,6 +101,8 @@ export const UI_TEXT = {
   bm: {
     appName: 'AdvisorKit MY',
     tagline: 'Kit Visual Perlindungan & Prospek',
+    clientAppName: 'Panduan Perlindungan Saya',
+    clientTagline: 'Membantu anda memahami pilihan dengan jelas & tenang',
     navCheckup: 'Semakan 60s',
     navDecision: 'Kad 2 Pilihan',
     navCalculators: 'Kalkulator Visual',
@@ -116,8 +120,8 @@ export const UI_TEXT = {
     copied: 'Disalin!',
     disclaimer:
       'Ilustrasi pendidikan & analisis keperluan sahaja. Bukan sebut harga rasmi Great Eastern Takaful Berhad atau Great Eastern Life Assurance (Malaysia) Berhad. Kadar, terma & pengunderaitan rasmi dijana sepenuhnya melalui sistem sebut harga rasmi Great Eastern.',
-    clientViewBanner: 'Semakan Perlindungan Interaktif disediakan oleh',
-    chatWithAdvisor: 'Bincang di WhatsApp',
+    clientViewBanner: 'Disediakan khas untuk membantu anda lihat pilihan dengan jelas — oleh',
+    chatWithAdvisor: 'Tanya Soalan (Tiada Paksaan)',
     calcTabs: {
       income: 'Jurang Gaji & Hibah',
       incomeLife: 'Jurang Gaji & Harta',

@@ -264,6 +264,12 @@ export default function App() {
   const t = UI_TEXT[lang];
   const schemeCfg = COLOR_SCHEMES[colorScheme];
 
+  useEffect(() => {
+    document.title = effectiveClientView
+      ? `${t.clientAppName} — ${t.clientTagline}`
+      : `${t.appName} — ${t.tagline}`;
+  }, [effectiveClientView, t.appName, t.clientAppName, t.clientTagline, t.tagline]);
+
   const advisorName = isSharedClientLink
     ? sharedPayload!.agentName
     : profile.name || 'Your Advisor';
@@ -390,13 +396,13 @@ export default function App() {
             </div>
             <div>
               <div className="font-display font-extrabold text-slate-900 text-base leading-none flex items-center gap-1.5">
-                {t.appName}
+                {effectiveClientView ? t.clientAppName : t.appName}
                 <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full badge-accent">
                   {isTakaful ? 'Takaful' : 'Life'}
                 </span>
               </div>
               <div className="text-[11px] text-slate-500 mt-0.5">
-                {t.tagline}
+                {effectiveClientView ? t.clientTagline : t.tagline}
               </div>
             </div>
           </div>

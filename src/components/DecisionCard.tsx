@@ -388,6 +388,13 @@ export const DecisionCard: React.FC<Props> = ({
               {state.clientGoal}
             </p>
           )}
+          {isClientView && (
+            <p className="text-xs opacity-85 mt-1.5 leading-relaxed">
+              {lang === 'bm'
+                ? 'Ambil masa anda membandingkan 2 pilihan ini. Jika ada apa-apa yang kurang jelas atau ingin ubah bajet, kami sedia bantu langkah demi langkah.'
+                : 'Take your time comparing these two options. If anything feels unclear or you’d like to explore a different balance, we’re here to help step by step—no rush at all.'}
+            </p>
+          )}
         </div>
 
         {/* Two Side-by-Side Option Cards */}

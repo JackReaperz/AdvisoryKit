@@ -27,9 +27,12 @@ interface Props {
 }
 
 const PROCEDURE_PRESETS = [
-  { labelEn: 'Major Surgery', labelBm: 'Pembedahan Utama', cost: 50000 },
-  { labelEn: 'Heart Bypass', labelBm: 'Pembedahan Jantung', cost: 90000 },
-  { labelEn: 'Cancer Treatment', labelBm: 'Rawatan Kanser', cost: 160000 },
+  { emoji: '🦴', labelEn: 'Appendicitis / Minor', labelBm: 'Apendiks / Kecil', cost: 25000 },
+  { emoji: '🏥', labelEn: 'Slipped Disc / Ortho', labelBm: 'Tulang / Slipped Disc', cost: 55000 },
+  { emoji: '❤️', labelEn: 'Heart Bypass', labelBm: 'Pembedahan Jantung', cost: 90000 },
+  { emoji: '🧠', labelEn: 'Stroke + Rehab', labelBm: 'Strok + Pemulihan', cost: 120000 },
+  { emoji: '🎗️', labelEn: 'Cancer Treatment', labelBm: 'Rawatan Kanser', cost: 180000 },
+  { emoji: '🧬', labelEn: 'Major ICU / Organ', labelBm: 'ICU / Rawatan Kritikal', cost: 250000 },
 ];
 
 export const MedicalInflationCalc: React.FC<Props> = ({
@@ -102,9 +105,11 @@ export const MedicalInflationCalc: React.FC<Props> = ({
           {/* Quick Cost Presets */}
           <div>
             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
-              {lang === 'bm' ? 'Contoh Kos Rawatan Swasta' : 'Sample Private Hospital Costs'}
+              {lang === 'bm'
+                ? 'Pilih Situasi Kos Hospital Swasta Malaysia'
+                : 'Pick a Real Malaysia Private Hospital Scenario'}
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {PROCEDURE_PRESETS.map((p) => {
                 const active = state.currentProcedureCost === p.cost;
                 return (
@@ -120,8 +125,9 @@ export const MedicalInflationCalc: React.FC<Props> = ({
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
-                    <div className="text-[11px] font-semibold leading-tight">
-                      {lang === 'bm' ? p.labelBm : p.labelEn}
+                    <div className="text-[11px] font-semibold leading-tight flex items-center gap-1">
+                      <span>{p.emoji}</span>
+                      <span>{lang === 'bm' ? p.labelBm : p.labelEn}</span>
                     </div>
                     <div
                       className={`text-xs font-bold mt-0.5 ${
