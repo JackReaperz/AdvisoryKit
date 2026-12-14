@@ -1,20 +1,12 @@
 import React, { useRef } from 'react';
 import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import {
   Activity,
   AlertCircle,
+  ArrowRight,
   Baby,
   CalendarClock,
   HeartPulse,
+  PiggyBank,
 } from 'lucide-react';
 import { Language, PlanMode, WaitingCalcState } from '../../types';
 import { getTerm } from '../../data/translations';
@@ -146,35 +138,66 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
   const costPlusLong = illustrativeMonthlyCost(longDelayedAge, state.targetCoverage);
 
   const percentIncrease = Math.round(((costDelayed - costNow) / costNow) * 100);
+  const extraMonthly = Math.max(0, costDelayed - costNow);
+  const extraOver20Years = extraMonthly * 12 * 20;
   const coveragePer100Now = Math.round((100 / costNow) * state.targetCoverage);
   const coveragePer100Delayed = Math.round(
     (100 / costDelayed) * state.targetCoverage
   );
+  const coveragePer100Long = Math.round(
+    (100 / costPlusLong) * state.targetCoverage
+  );
 
-  const chartData = [
+  const milestones = [
     {
-      name:
-        lang === 'bm'
-          ? `Mula Kini (Umur ${state.currentAge})`
-          : `Start Now (Age ${state.currentAge})`,
-      value: costNow,
-      color: isTakaful ? '#059669' : '#2563eb',
+      badge: lang === 'bm' ? 'Mula Hari Ini' : 'Start Today',
+      ageLabel:
+        state.currentAge === 0
+          ? lang === 'bm'
+            ? 'Umur 0 (Bayi)'
+            : 'Age 0 (Baby)'
+          : `${lang === 'bm' ? 'Umur' : 'Age'} ${state.currentAge}`,
+      monthly: costNow,
+      daily: (costNow / 30).toFixed(2),
+      power100: coveragePer100Now,
+      powerPct: 100,
+      cardStyle: 'border-emerald-300 bg-emerald-50/60',
+      badgeStyle: 'bg-emerald-600 text-white',
+      barStyle: 'bg-emerald-500',
     },
     {
-      name:
+      badge:
         lang === 'bm'
-          ? `Tunggu ${state.delayYears} Thn (Umur ${delayedAge})`
-          : `Wait ${state.delayYears} Yrs (Age ${delayedAge})`,
-      value: costDelayed,
-      color: '#f59e0b',
+          ? `Tunggu ${state.delayYears} Thn`
+          : `Wait ${state.delayYears} Yrs`,
+      ageLabel: `${lang === 'bm' ? 'Umur' : 'Age'} ${delayedAge}`,
+      monthly: costDelayed,
+      daily: (costDelayed / 30).toFixed(2),
+      power100: coveragePer100Delayed,
+      powerPct: Math.max(
+        18,
+        Math.round((coveragePer100Delayed / coveragePer100Now) * 100)
+      ),
+      cardStyle: 'border-amber-200 bg-amber-50/40',
+      badgeStyle: 'bg-amber-500 text-white',
+      barStyle: 'bg-amber-500',
     },
     {
-      name:
+      badge:
         lang === 'bm'
-          ? `Tunggu ${plusLongDelay} Thn (Umur ${longDelayedAge})`
-          : `Wait ${plusLongDelay} Yrs (Age ${longDelayedAge})`,
-      value: costPlusLong,
-      color: '#e11d48',
+          ? `Tunggu ${plusLongDelay} Thn`
+          : `Wait ${plusLongDelay} Yrs`,
+      ageLabel: `${lang === 'bm' ? 'Umur' : 'Age'} ${longDelayedAge}`,
+      monthly: costPlusLong,
+      daily: (costPlusLong / 30).toFixed(2),
+      power100: coveragePer100Long,
+      powerPct: Math.max(
+        12,
+        Math.round((coveragePer100Long / coveragePer100Now) * 100)
+      ),
+      cardStyle: 'border-slate-200 bg-slate-50/70',
+      badgeStyle: 'bg-slate-600 text-white',
+      barStyle: 'bg-slate-500',
     },
   ];
 
@@ -272,7 +295,9 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
             <div>
               <div className="flex justify-between text-sm mb-1.5">
                 <label className="font-medium text-slate-700">
-                  {lang === 'bm' ? 'Umur Semasa (0 – 70)' : 'Current Age (0 – 70)'}
+                  {lang === 'bm'
+                    ? 'Berapakah umur anda (atau anak) hari ini?'
+                    : 'How old are you (or your child) today?'}
                 </label>
                 <span className="font-bold text-slate-900">
                   {state.currentAge === 0
@@ -315,12 +340,30 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
             <div>
               <div className="flex justify-between text-sm mb-1.5">
                 <label className="font-medium text-slate-700">
-                  {lang === 'bm' ? 'Tempoh Tangguh' : 'Years Delayed'}
+                  {lang === 'bm'
+                    ? 'Bagaimana jika tunggu beberapa tahun sebelum mula?'
+                    : 'What if you wait before starting?'}
                 </label>
                 <span className="font-bold text-amber-600">
-                  +{state.delayYears} {lang === 'bm' ? 'tahun' : 'years'} (
+                  +{state.delayYears} {lang === 'bm' ? 'thn' : 'yrs'} (
                   {lang === 'bm' ? 'Umur' : 'Age'} {delayedAge})
                 </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {[2, 5, 10].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => onChange({ ...state, delayYears: d })}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-bold border transition ${
+                      state.delayYears === d
+                        ? 'btn-accent border-accent-token shadow-sm'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    {lang === 'bm' ? `Tunggu ${d} tahun` : `Wait ${d} years`}
+                  </button>
+                ))}
               </div>
               <input
                 type="range"
@@ -340,8 +383,8 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
               <div className="flex justify-between items-center text-sm mb-1.5 gap-2">
                 <label className="font-medium text-slate-700">
                   {lang === 'bm'
-                    ? 'Sasaran Perlindungan (RM15k – RM4J)'
-                    : 'Target Protection (RM15k – RM4M)'}
+                    ? 'Berapa jumlah perlindungan untuk keluarga anda?'
+                    : 'How much protection do you want for your family?'}
                 </label>
                 <span className="font-bold text-slate-900">
                   {formatRM(state.targetCoverage)}
@@ -467,46 +510,83 @@ export const CostOfWaitingCalc: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Bar Chart */}
-          <div className="h-52 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={chartData}
-                margin={{ top: 12, right: 12, left: 4, bottom: 4 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis
-                  dataKey="name"
-                  tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  tickFormatter={(v) => formatShortRM(v)}
-                  tick={{ fill: '#64748b', fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={68}
-                />
-                <Tooltip
-                  formatter={(value) => [
-                    `~${formatRM(Number(value))} / mo`,
-                    lang === 'bm'
-                      ? `Indeks ${term.contribution}`
-                      : `Illustrative ${term.contribution}`,
-                  ]}
-                  contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #e2e8f0',
-                  }}
-                />
-                <Bar dataKey="value" radius={[10, 10, 0, 0]} maxBarSize={68}>
-                  {chartData.map((entry, idx) => (
-                    <Cell key={idx} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+          {/* Visual 3-Step Stepping Timeline (Replaces Confusing Bar Chart) */}
+          <div className="space-y-3">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              {lang === 'bm'
+                ? `Perbandingan Pelan Sama (${formatRM(state.targetCoverage)}) Mengikut Masa Mula`
+                : `Same ${formatRM(state.targetCoverage)} Protection — Comparing When You Start`}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {milestones.map((m, idx) => (
+                <div
+                  key={idx}
+                  className={`rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${m.cardStyle}`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${m.badgeStyle}`}
+                      >
+                        {m.badge}
+                      </span>
+                      <span className="text-xs font-bold text-slate-600">
+                        {m.ageLabel}
+                      </span>
+                    </div>
+
+                    <div className="mt-3">
+                      <div className="text-[11px] text-slate-500 font-semibold">
+                        {lang === 'bm' ? 'Anggaran Bulanan' : 'Est. Monthly'}
+                      </div>
+                      <div className="text-2xl font-extrabold text-slate-900 leading-tight">
+                        ~{formatRM(m.monthly)}
+                      </div>
+                      <div className="text-[11px] font-semibold text-slate-500">
+                        ≈ RM {m.daily} / {lang === 'bm' ? 'hari' : 'day'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Shrinking RM100 Purchasing Power Bar */}
+                  <div className="pt-2.5 border-t border-slate-200/80 space-y-1">
+                    <div className="flex justify-between text-[11px] font-semibold text-slate-600">
+                      <span>{lang === 'bm' ? 'Kuasa RM100/bln:' : 'RM100/mo buys:'}</span>
+                      <span className="font-extrabold text-slate-900">
+                        {formatShortRM(m.power100)}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${m.barStyle}`}
+                        style={{ width: `${m.powerPct}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Clear 20-Year Savings Summary */}
+            <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 flex items-start gap-3">
+              <PiggyBank className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+              <div className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <span className="font-bold text-emerald-900">
+                  {lang === 'bm'
+                    ? `Mula awal jimat anggaran ~${formatRM(extraMonthly)}/bln `
+                    : `Starting today saves roughly ~${formatRM(extraMonthly)}/mo `}
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 inline mx-0.5 text-emerald-700" />
+                <span className="font-extrabold text-emerald-800">
+                  ~{formatRM(extraOver20Years)}{' '}
+                  {lang === 'bm' ? 'dalam 20 tahun' : 'over 20 years'}
+                </span>{' '}
+                {lang === 'bm'
+                  ? `untuk jumlah perlindungan yang sama (${formatRM(state.targetCoverage)}), sambil mengunci kelayakan kesihatan anda hari ini.`
+                  : `for the exact same ${formatRM(state.targetCoverage)} protection—while locking in your healthy status today.`}
+              </div>
+            </div>
           </div>
 
           {/* Health Insurability Risk Visual */}

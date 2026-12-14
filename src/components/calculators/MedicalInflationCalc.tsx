@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Building2, CheckCircle2, ShieldAlert, XCircle } from 'lucide-react';
+import { Building2, CheckCircle2, ShieldAlert, Wallet, XCircle } from 'lucide-react';
 import { Language, MedicalCalcState, PlanMode } from '../../types';
 import { getTerm } from '../../data/translations';
 import { formatRM, formatShortRM } from '../../utils/formatters';
@@ -34,6 +34,32 @@ const PROCEDURE_PRESETS = [
   { emoji: '🎗️', labelEn: 'Cancer Treatment', labelBm: 'Rawatan Kanser', cost: 180000 },
   { emoji: '🧬', labelEn: 'Major ICU / Organ', labelBm: 'ICU / Rawatan Kritikal', cost: 250000 },
 ];
+
+const INFLATION_PRESETS = [
+  {
+    rate: 3,
+    labelEn: '3% — DOSM Health CPI',
+    labelBm: '3% — CPI Kesihatan DOSM',
+    subEn: 'Clinics & basic medicine (2025)',
+    subBm: 'Klinik & ubat asas (2025)',
+  },
+  {
+    rate: 12,
+    labelEn: '12% — LIAM Claims Trend',
+    labelBm: '12% — Tren Tuntutan LIAM',
+    subEn: 'Actual MY claims (2025: 12.28%)',
+    subBm: 'Tuntutan sebenar MY (2025: 12.28%)',
+  },
+  {
+    rate: 15,
+    labelEn: '15% — WTW / Mercer MY',
+    labelBm: '15% — WTW / Mercer MY',
+    subEn: 'Private hospital trend (2025–26)',
+    subBm: 'Tren hospital swasta (2025–26)',
+  },
+];
+
+const LOOKAHEAD_PRESETS = [5, 10, 15, 20];
 
 export const MedicalInflationCalc: React.FC<Props> = ({
   state,
@@ -169,29 +195,51 @@ export const MedicalInflationCalc: React.FC<Props> = ({
               />
             </div>
 
-            {/* Inflation Rate */}
+            {/* Inflation Rate Presets (Real Malaysia Data — No Slider) */}
             <div>
-              <div className="flex justify-between text-sm mb-1.5">
+              <div className="flex justify-between text-sm mb-2">
                 <label className="font-medium text-slate-700">
                   {lang === 'bm'
-                    ? 'Inflasi Perubatan Tahunan (MY: 12–15%)'
-                    : 'Annual Medical Inflation (MY: 12–15%)'}
+                    ? 'Kadar Kenaikan Kos Hospital (Data Malaysia)'
+                    : 'Hospital Cost Rise Rate (Malaysia Data)'}
                 </label>
-                <span className="font-bold text-rose-600">
+                <span className="font-bold text-primary-token">
                   {state.inflationRate}% / {lang === 'bm' ? 'thn' : 'yr'}
                 </span>
               </div>
-              <input
-                type="range"
-                min={8}
-                max={18}
-                step={1}
-                value={state.inflationRate}
-                onChange={(e) =>
-                  onChange({ ...state, inflationRate: Number(e.target.value) })
-                }
-                className={`w-full ${sliderClass}`}
-              />
+              <div className="space-y-2">
+                {INFLATION_PRESETS.map((p) => {
+                  const active = state.inflationRate === p.rate;
+                  return (
+                    <button
+                      key={p.rate}
+                      type="button"
+                      onClick={() => onChange({ ...state, inflationRate: p.rate })}
+                      className={`w-full rounded-xl border px-3 py-2 text-left transition flex items-center justify-between gap-2 ${
+                        active
+                          ? 'btn-primary border-primary-token shadow-sm'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      <div>
+                        <div className="text-xs font-bold">
+                          {lang === 'bm' ? p.labelBm : p.labelEn}
+                        </div>
+                        <div
+                          className={`text-[11px] ${
+                            active ? 'opacity-85' : 'text-slate-500'
+                          }`}
+                        >
+                          {lang === 'bm' ? p.subBm : p.subEn}
+                        </div>
+                      </div>
+                      <span className="text-xs font-extrabold shrink-0">
+                        {p.rate}%
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Company Medical Card Limit */}
@@ -219,29 +267,47 @@ export const MedicalInflationCalc: React.FC<Props> = ({
               />
             </div>
 
-            {/* Horizon */}
+            {/* Plain-Language Lookahead (Replaces "Projection Horizon") */}
             <div>
-              <div className="flex justify-between text-sm mb-1.5">
+              <div className="flex justify-between text-sm mb-2">
                 <label className="font-medium text-slate-700">
-                  {lang === 'bm' ? 'Tempoh Unjuran' : 'Projection Horizon'}
+                  {lang === 'bm'
+                    ? 'Lihat ke hadapan: Berapa tahun lagi?'
+                    : 'Look ahead: How many years from now?'}
                 </label>
                 <span className="font-bold text-slate-900">
-                  {state.yearsHorizon} {lang === 'bm' ? 'tahun' : 'years'} (
-                  {lang === 'bm' ? 'Umur' : 'Age'}{' '}
-                  {state.currentAge + state.yearsHorizon})
+                  {state.yearsHorizon} {lang === 'bm' ? 'thn' : 'yrs'} (
+                  {new Date().getFullYear() + state.yearsHorizon})
                 </span>
               </div>
-              <input
-                type="range"
-                min={5}
-                max={20}
-                step={1}
-                value={state.yearsHorizon}
-                onChange={(e) =>
-                  onChange({ ...state, yearsHorizon: Number(e.target.value) })
-                }
-                className={`w-full ${sliderClass}`}
-              />
+              <div className="grid grid-cols-4 gap-2">
+                {LOOKAHEAD_PRESETS.map((yr) => {
+                  const active = state.yearsHorizon === yr;
+                  return (
+                    <button
+                      key={yr}
+                      type="button"
+                      onClick={() => onChange({ ...state, yearsHorizon: yr })}
+                      className={`rounded-xl border py-2 text-center transition ${
+                        active
+                          ? 'btn-accent border-accent-token shadow-sm'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      <div className="text-xs font-extrabold">
+                        +{yr} {lang === 'bm' ? 'thn' : 'yrs'}
+                      </div>
+                      <div
+                        className={`text-[10px] ${
+                          active ? 'opacity-90' : 'text-slate-500'
+                        }`}
+                      >
+                        {new Date().getFullYear() + yr}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
@@ -295,6 +361,59 @@ export const MedicalInflationCalc: React.FC<Props> = ({
               </div>
               <div className="text-xs text-slate-500 mt-1">
                 {lang === 'bm' ? 'Tamat bila bersara/berhenti' : 'Ends at retirement/exit'}
+              </div>
+            </div>
+          </div>
+
+          {/* Personal Bank Account Impact Visualizer */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-600">
+              <Wallet className="w-4 h-4 text-accent-token" />
+              {lang === 'bm'
+                ? `Kesan ke Akaun Bank Peribadi Anda (Tahun ${new Date().getFullYear() + state.yearsHorizon})`
+                : `Impact on Your Personal Bank Account (Year ${new Date().getFullYear() + state.yearsHorizon})`}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+              <div className="rounded-xl bg-white border border-amber-200 p-3 space-y-1">
+                <div className="font-bold text-slate-700">
+                  {lang === 'bm' ? 'Tiada Kad Perubatan' : 'With No Medical Card'}
+                </div>
+                <div className="text-lg font-extrabold text-amber-800">
+                  {formatRM(futureCost)}
+                </div>
+                <div className="text-[11px] text-slate-500">
+                  {lang === 'bm'
+                    ? '100% dibayar dari simpanan peribadi anda'
+                    : '100% paid from your personal bank account'}
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-1">
+                <div className="font-bold text-slate-700">
+                  {lang === 'bm' ? 'Kad Syarikat Sahaja' : 'Company Card Only'}
+                </div>
+                <div className="text-lg font-extrabold text-slate-900">
+                  {formatRM(outOfPocketGap)}
+                </div>
+                <div className="text-[11px] text-slate-500">
+                  {lang === 'bm'
+                    ? `Masih perlu bayar sendiri (selepas had ${formatShortRM(state.companyLimit)})`
+                    : `Still from your pocket (after ${formatShortRM(state.companyLimit)} cap)`}
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 space-y-1">
+                <div className="font-bold text-emerald-800">
+                  {lang === 'bm' ? 'Kad Peribadi (RM 1J+)' : 'Personal Shield (RM 1M+)'}
+                </div>
+                <div className="text-lg font-extrabold text-emerald-700">
+                  RM 0*
+                </div>
+                <div className="text-[11px] text-emerald-800/85">
+                  {lang === 'bm'
+                    ? 'Simpanan peribadi kekal utuh untuk matlamat anda'
+                    : 'Personal savings stay untouched for your life goals'}
+                </div>
               </div>
             </div>
           </div>

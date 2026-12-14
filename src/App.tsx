@@ -224,7 +224,7 @@ export default function App() {
   const [medicalState, setMedicalState] = useState<MedicalCalcState>({
     currentAge: sharedPayload?.medical?.currentAge ?? 30,
     currentProcedureCost: sharedPayload?.medical?.currentProcedureCost ?? 90000,
-    inflationRate: sharedPayload?.medical?.inflationRate ?? 13,
+    inflationRate: sharedPayload?.medical?.inflationRate ?? 12,
     companyLimit: sharedPayload?.medical?.companyLimit ?? 100000,
     yearsHorizon: sharedPayload?.medical?.yearsHorizon ?? 12,
   });
